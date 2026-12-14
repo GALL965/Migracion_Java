@@ -12,4 +12,4 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 PATH=/usr/lib/jvm/java-17-openjdk-a
 
 El WAR se genera en `Proyecto/proyectoUII/target/proyectoUII-1.0-SNAPSHOT.war`.
 
-Esta compilación es un paso intermedio: aún utiliza APIs `javax` para preservar la compilación heredada. No desplegar este WAR en GlassFish Jakarta; la migración de APIs, beans y descriptores todavía está pendiente.
+Esta compilación es un paso intermedio: las fuentes Java ya usan APIs Jakarta EE 10, CDI y `release 17`, pero `web.xml` y las vistas Facelets todavía conservan identificadores Java EE antiguos. No desplegar este WAR en GlassFish hasta completar la siguiente etapa de descriptores y vistas.

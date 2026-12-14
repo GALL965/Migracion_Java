@@ -16,11 +16,11 @@ El proyecto es una aplicación web JSF de NetBeans/Ant. No contiene `pom.xml`; l
 |---|---|---|
 | Java | `javac.source=1.6`, `javac.target=1.6`, plataforma `JDK_1.6` en `nbproject/project.properties` | El build Ant original no satisface `release 17`; se añadió una configuración Maven intermedia para compilar a Java 17. |
 | Plataforma | `j2ee.platform=1.6-web`; bibliotecas `javaee-endorsed-api-6.0` y classpath de Tomcat | La configuración de servidor/API debe sustituirse por una plataforma Jakarta EE compatible con Java 17 y GlassFish. |
-| JSF | Classpath `libs.jsf20`; el RAR incluye `jsf-api.jar` y `jsf-impl.jar` dentro del WAR | JSF 2.x es `javax` y no es una base válida para Jakarta Faces 3.0+. Debe retirarse el empaquetado manual y usar la implementación provista por el servidor, salvo decisión técnica justificada. La versión exacta de los JAR del RAR no se ha confirmado. |
+| JSF | El build usa Jakarta EE Web API 10 con alcance `provided`; el RAR incluía JARs JSF antiguos en sus artefactos generados | Jakarta Faces 4 lo proporciona GlassFish 7; confirmar que no se empaqueten implementaciones viejas en el WAR final. |
 | JSTL | Classpath `libs.jstl11`; el RAR incluye `jstl.jar` y `standard.jar` | Versión antigua; migrar a Jakarta Tags/JSTL compatible y revisar expresiones/taglibs en las vistas. |
 | JDBC | El RAR contiene `postgresql-9.1-901.jdbc4.jar`; el driver se declara como biblioteca local de NetBeans | Driver muy antiguo; actualizarlo y probar conexión y consultas contra el esquema existente. |
-| Beans | `@ManagedBean` y ámbitos JSF en `ConsultaArticulos`, `EdicionArticulo`, `Identificado` y `LoginJB` | Sustituir por CDI, conservando nombres EL y duración del estado; definir compatibilidad serializable para ámbitos de sesión/vista. |
-| Namespaces Java | `javax.faces.*` en beans/validadores; `javax.servlet.*` en `FiltroAcceso`; `javax.faces.*` y `javax.servlet.*` en `web.xml` | Cambiar a `jakarta.faces.*` y `jakarta.servlet.*` junto con las dependencias y el servidor. No basta con reemplazar texto. |
+| Beans | `ConsultaArticulos`, `EdicionArticulo`, `Identificado` y `LoginJB` ya usan `@Named` y ámbitos CDI, conservando sus nombres EL | El estado de login se comparte mediante inyección CDI de `Identificado`; `Articulo` y `Usuario` son serializables para soportar los ámbitos de sesión. Falta comprobar el flujo en servidor. |
+| Namespaces Java | Fuentes migradas a `jakarta.faces.*`, `jakarta.servlet.*` y CDI; `web.xml` aún conserva referencias `javax.*` | La compilación de fuentes pasó; falta migrar el descriptor y validar el despliegue. |
 | Descriptor | `web/WEB-INF/web.xml` usa esquema Servlet 3.0 de Java EE y registra `javax.faces.webapp.FacesServlet` | Migrar el esquema y nombres de parámetros/clases a Jakarta; revisar el mapeo `/faces/*`, filtro, sesión y bienvenida para conservar rutas. |
 | Faces config | No se encontró `faces-config.xml` en las fuentes ni en el listado relevante del RAR | No hay un descriptor que migrar; validar si la aplicación depende de registro implícito por anotaciones. |
 | Facelets | Las vistas y plantillas emplean URI `java.sun.com/jsf/*` y JSTL `java.sun.com/jsp/jstl/core` | Revisar las declaraciones de namespaces según Jakarta Faces/Tags y comprobar composición, navegación, validadores y expresiones EL. |
@@ -28,7 +28,7 @@ El proyecto es una aplicación web JSF de NetBeans/Ant. No contiene `pom.xml`; l
 | Datos | `AccesoDatos` fija URL/usuario/contraseña JDBC en código, crea conexiones directamente y sobrescribe `finalize()` | Riesgo operativo y de secretos; revisar configuración externa y ciclo de vida de conexión como parte de la migración, sin cambiar consultas ni reglas de negocio. |
 | Artefactos | El RAR incluye también `build/web` y bibliotecas empaquetadas, además de fuentes | Distinguir fuentes de artefactos generados; evitar migrar copias compiladas y confirmar qué directorio es la fuente de verdad. |
 
-Los namespaces identificados en el código fuente incluyen Faces (`javax.faces.*`) y Servlet (`javax.servlet.*`). Los paquetes estándar Java como `java.*` no se migran. No se encontró uso visible de `javax.persistence` ni descriptor de persistencia en la revisión inicial.
+Las referencias `javax.faces.*` y `javax.servlet.*` del código fuente se migraron a Jakarta. Los paquetes estándar Java como `java.*` no se migran. No se encontró uso visible de `javax.persistence` ni descriptor de persistencia en la revisión inicial.
 
 ## 3. Riesgos y puntos por confirmar
 
@@ -47,7 +47,7 @@ Estimaciones preliminares en jornadas de una persona; dependen de la versión fi
 |---|---|---:|---:|
 | 1. Diagnóstico y línea base | Confirmar fuente de verdad, inventariar configuración/dependencias, acordar versión de GlassFish y registrar flujos de referencia. **Esta es la parte realizada ahora.** | P0 | 0.5–1 día |
 | 2. Build reproducible | Incorporar una compilación mantenible con Java 17 (`release 17`), dependencias explícitas y empaquetado WAR; quitar referencias a bibliotecas locales de NetBeans. **Build intermedio implementado y validado; falta alinear dependencias al runtime Jakarta en la siguiente parte.** | P0 | 1–2 días |
-| 3. Migración de APIs y CDI | Migrar imports `javax` a `jakarta`, sustituir managed beans, conservar nombres EL y validar ámbitos/inyección. | P0 | 1–2 días |
+| 3. Migración de APIs y CDI | Migrar imports Java, sustituir managed beans, conservar nombres EL y validar ámbitos/inyección. **Fuentes migradas y compiladas con Java 17; se hizo serializable el estado guardado en sesión. Falta validar en servidor.** | P0 | 1–2 días |
 | 4. Descriptores y vistas | Actualizar `web.xml`, namespaces Facelets/Tags y configuración de despliegue; confirmar que no hace falta `faces-config.xml`. | P0 | 0.5–1.5 días |
 | 5. Equivalencia funcional | Actualizar JDBC/configuración de datos, desplegar en GlassFish, probar login, catálogo, registro, validaciones y CRUD administrativo; añadir pruebas de regresión. | P0 | 2–4 días |
 | 6. Funcionalidad nueva | Implementar filtrado y paginación del catálogo como extensión inicial propuesta; cubrir criterios de orden, filtros y navegación con pruebas. | P1 | 1–2 días |
@@ -64,4 +64,4 @@ Estimaciones preliminares en jornadas de una persona; dependen de la versión fi
 
 ## 6. Resultado de esta primera parte
 
-Queda establecido el punto de partida y el orden sugerido de trabajo. En la parte 2 se añadió `Proyecto/proyectoUII/pom.xml`; Maven compiló 14 fuentes con `release 17` y generó el WAR. El cambio sigue siendo transitorio: usa APIs `javax`, por lo que todavía no debe desplegarse en GlassFish Jakarta. El siguiente paso es fijar la versión de GlassFish compatible con Java 17 y migrar las APIs y los beans CDI, alineando el build con esa plataforma.
+Queda establecido el punto de partida y el orden sugerido de trabajo. Maven usa Jakarta EE Web 10 con alcance `provided`; las 14 fuentes compilaron con `release 17`. Se migraron las APIs Java a Jakarta y los beans CDI conservan sus nombres EL. El WAR aún no debe desplegarse: `web.xml` y los namespaces Facelets siguen pendientes. El siguiente paso es actualizar el descriptor, las plantillas y vistas, y después probar el despliegue en GlassFish 7 con Java 17.
