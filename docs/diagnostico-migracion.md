@@ -14,7 +14,7 @@ El proyecto es una aplicación web JSF de NetBeans/Ant. No contiene `pom.xml`; l
 
 | Área | Evidencia observada | Consecuencia |
 |---|---|---|
-| Java | `javac.source=1.6`, `javac.target=1.6`, plataforma `JDK_1.6` en `nbproject/project.properties` | No satisface `release 17`; será necesario modernizar la compilación y verificar la compatibilidad de cada API. |
+| Java | `javac.source=1.6`, `javac.target=1.6`, plataforma `JDK_1.6` en `nbproject/project.properties` | El build Ant original no satisface `release 17`; se añadió una configuración Maven intermedia para compilar a Java 17. |
 | Plataforma | `j2ee.platform=1.6-web`; bibliotecas `javaee-endorsed-api-6.0` y classpath de Tomcat | La configuración de servidor/API debe sustituirse por una plataforma Jakarta EE compatible con Java 17 y GlassFish. |
 | JSF | Classpath `libs.jsf20`; el RAR incluye `jsf-api.jar` y `jsf-impl.jar` dentro del WAR | JSF 2.x es `javax` y no es una base válida para Jakarta Faces 3.0+. Debe retirarse el empaquetado manual y usar la implementación provista por el servidor, salvo decisión técnica justificada. La versión exacta de los JAR del RAR no se ha confirmado. |
 | JSTL | Classpath `libs.jstl11`; el RAR incluye `jstl.jar` y `standard.jar` | Versión antigua; migrar a Jakarta Tags/JSTL compatible y revisar expresiones/taglibs en las vistas. |
@@ -37,7 +37,7 @@ Los namespaces identificados en el código fuente incluyen Faces (`javax.faces.*
 - Revisar `nbproject/private` y configuración de despliegue local sin publicar credenciales ni datos personales.
 - Confirmar en una base de pruebas que el script SQL, el driver actualizado y los tipos/consultas existentes son compatibles.
 - La autenticación actual guarda un objeto en sesión y un filtro propio aplica el control de acceso; se debe probar el comportamiento completo antes de plantear reemplazarlo por Jakarta Security.
-- No se ha compilado el proyecto: el entorno actual tiene Java 25, pero no se encontró Ant instalado ni JDK 17 configurado. No se puede afirmar todavía que la base compile ni desplegarla en este entorno.
+- La compilación intermedia ya se validó con Maven y JDK 17; genera WAR correctamente. El entorno no tiene Ant y no se ha probado el despliegue. La compilación muestra avisos de APIs deprecadas en `AccesoDatos`.
 
 ## 4. Plan incremental propuesto
 
@@ -46,7 +46,7 @@ Estimaciones preliminares en jornadas de una persona; dependen de la versión fi
 | Parte | Trabajo | Prioridad | Estimación |
 |---|---|---:|---:|
 | 1. Diagnóstico y línea base | Confirmar fuente de verdad, inventariar configuración/dependencias, acordar versión de GlassFish y registrar flujos de referencia. **Esta es la parte realizada ahora.** | P0 | 0.5–1 día |
-| 2. Build reproducible | Incorporar una compilación mantenible con Java 17 (`release 17`), dependencias explícitas y empaquetado WAR; quitar referencias a bibliotecas locales de NetBeans. | P0 | 1–2 días |
+| 2. Build reproducible | Incorporar una compilación mantenible con Java 17 (`release 17`), dependencias explícitas y empaquetado WAR; quitar referencias a bibliotecas locales de NetBeans. **Build intermedio implementado y validado; falta alinear dependencias al runtime Jakarta en la siguiente parte.** | P0 | 1–2 días |
 | 3. Migración de APIs y CDI | Migrar imports `javax` a `jakarta`, sustituir managed beans, conservar nombres EL y validar ámbitos/inyección. | P0 | 1–2 días |
 | 4. Descriptores y vistas | Actualizar `web.xml`, namespaces Facelets/Tags y configuración de despliegue; confirmar que no hace falta `faces-config.xml`. | P0 | 0.5–1.5 días |
 | 5. Equivalencia funcional | Actualizar JDBC/configuración de datos, desplegar en GlassFish, probar login, catálogo, registro, validaciones y CRUD administrativo; añadir pruebas de regresión. | P0 | 2–4 días |
@@ -64,4 +64,4 @@ Estimaciones preliminares en jornadas de una persona; dependen de la versión fi
 
 ## 6. Resultado de esta primera parte
 
-Queda establecido el punto de partida y el orden sugerido de trabajo. No se han editado clases, plantillas, descriptores ni dependencias. El siguiente paso debe ser acordar/fijar GlassFish y convertir el build heredado en una compilación reproducible antes de iniciar el cambio de namespaces.
+Queda establecido el punto de partida y el orden sugerido de trabajo. En la parte 2 se añadió `Proyecto/proyectoUII/pom.xml`; Maven compiló 14 fuentes con `release 17` y generó el WAR. El cambio sigue siendo transitorio: usa APIs `javax`, por lo que todavía no debe desplegarse en GlassFish Jakarta. El siguiente paso es fijar la versión de GlassFish compatible con Java 17 y migrar las APIs y los beans CDI, alineando el build con esa plataforma.
