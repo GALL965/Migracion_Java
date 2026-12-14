@@ -1,42 +1,35 @@
 # Changelog
 
-Los cambios se registran en orden de implementación. No se han creado commits en esta actividad.
+Registro incremental de los cambios realizados en la migración y extensión de `proyectoUII`.
 
-## [Unreleased]
+## [1.0.0-migracion] - 2026-12-14
 
-### Diagnóstico
-- Se inventariaron las dependencias, APIs, beans, descriptores y vistas de la aplicación de 2012.
-- Se documentaron riesgos de JDBC, bibliotecas antiguas, scripts de datos y ausencia de pruebas automatizadas.
+### Diagnóstico y análisis
+- Se inventariaron dependencias, APIs heredadas, managed beans, descriptores XML, plantillas XHTML y scripts SQL del proyecto de 2012.
+- Se documentó el plan incremental y la auditoría de continuación en `docs/diagnostico-migracion.md`.
 
 ### Build y runtime
-- Se añadió Maven para compilar las fuentes existentes desde `src/java` y empaquetar el contenido de `web` como WAR.
-- Se fijó Java 17 con `maven.compiler.release=17`, Jakarta EE Web API 10 y PostgreSQL JDBC 42.7.7.
-- Se añadió `.gitignore` para los artefactos `target/`.
-- Se desplegó el WAR en GlassFish 7.1.1 con JRE 17.0.21.
+- Se incorporó Maven (`Proyecto/proyectoUII/pom.xml`) compilando desde `src/java` y empaquetando `web` como WAR.
+- Se fijó `maven.compiler.release=17`, Jakarta EE Web API 10 (`provided`), PostgreSQL JDBC `42.7.7` y JUnit Jupiter `5.11.4`.
+- Se añadió `.gitignore` para excluir artefactos `target/` y `.env.example` como plantilla sin secretos.
 
-### Migración Jakarta/CDI
-- Se migraron las referencias Java de Faces y Servlet de `javax.*` a `jakarta.*`.
-- Se reemplazaron los managed beans JSF por beans CDI conservando los nombres EL.
-- Se habilitó CDI y se migraron `web.xml` y los namespaces Facelets/Tags.
-- Se hizo serializable el estado de sesión y se excluyeron las referencias JDBC de la serialización.
+### Migración Jakarta EE 10 y CDI 4.0
+- Se migraron todas las referencias Java de Faces y Servlet de `javax.*` a `jakarta.*`.
+- Se reemplazaron los managed beans JSF por beans CDI (`@Named` con `@RequestScoped`, `@SessionScoped` y `@ViewScoped`) conservando los nombres EL.
+- Se actualizaron `web.xml` (Servlet 6.0), `beans.xml` (CDI 4.0), `faces-config.xml` (Jakarta Faces 4.0) y las 16 vistas/plantillas Facelets a namespaces `jakarta.faces.*` y `jakarta.tags.core`.
+- Se hicieron serializables los modelos de sesión (`Usuario`, `Cliente`, `Articulo`), heredando `transient AccesoDatos oAD` sin exponer referencias JDBC.
 
-### Comportamiento y seguridad
-- Se corrigieron las URLs de imágenes que se resolvían bajo `/faces` y se retiró una referencia CSS a una imagen inexistente.
-- Se corrigieron validadores JSF con atributos no admitidos y el formato/zona de conversión de fechas.
-- Se conectó el formulario de registro con CDI, validaciones de servidor e inserción parametrizada de usuario y cliente.
-- Se añadió confirmación del registro y navegación desde el menú público.
-- Se protegieron las acciones de alta, modificación y baja de artículos con una comprobación de administrador en servidor.
-- Se añadió búsqueda por clave, nombre, marca y categoría, más paginación de dos artículos por página en el catálogo.
-- Se corrigió la clave del cliente seed para alinearla con el usuario `opp026`; se normalizó `llenado.sql` a ISO-8859-1 y se validó la carga completa en PostgreSQL.
+### Seguridad, persistencia y corrección de flujos
+- Se externalizó la configuración JDBC en `AccesoDatos` mediante propiedades JVM `tiendasw.jdbc.*` o variables `TIENDASW_JDBC_*`; se eliminaron `finalize()`, wrappers numéricos deprecados y la exposición de credenciales en `toString()`.
+- Se reemplazaron las consultas y comandos concatenados por `PreparedStatement` en `Usuario`, `Cliente` y `Articulo`.
+- Se registró `FiltroAcceso` en `web.xml` sobre `/faces/articuloEdicion.xhtml` junto con la verificación de rol administrador en `EdicionArticulo.almacena()`.
+- Se conectó el formulario de registro (`RegistroCliente`) con validación en servidor e inserción parametrizada, y se añadieron `<h:messages>` y manejo limpio de errores en `LoginJB`, `EdicionArticulo`, `login.xhtml` y `articuloEdicion.xhtml`.
+- Se normalizaron `Proyecto/script/creacion.sql` y `Proyecto/script/llenado.sql` a UTF-8 alineando el usuario/cliente seed `opp026`.
 
-### Verificación
-- El build Maven compila 15 fuentes con `release 17` y genera el WAR.
-- Se probaron en GlassFish 7.1.1/JDK 17 las pantallas, registro/login cliente, login/logout administrador, catálogo, CRUD, permisos y filtro/paginación.
-- Se confirmó el login del cliente seed `opp026` / `123456` tras corregir y cargar el seed.
-- Las pruebas de datos se hicieron con PostgreSQL 16 temporal y loopback; los registros creados para verificar operaciones se limpiaron al finalizar.
+### Extensión funcional e imágenes
+- Se implementó filtrado por clave, nombre, marca y categoría y paginación de 2 artículos por página en `ConsultaArticulos` y `consultarCatalogo.xhtml`.
+- Se añadió `ImagenProductoServlet` (`/producto-imagen/*`), `AlmacenImagenes` y carga JPEG (hasta 5 MB) en `EdicionArticulo` con validación de cabecera/tamaño e imagen de respaldo.
 
-### Pendientes conocidos
-- Los artículos nuevos usan la clave como nombre de imagen; no hay carga de imágenes en el formulario.
-- El filtro Servlet heredado no estaba registrado originalmente y permanece sin mapear; la escritura se protege desde la acción CDI.
-- No hay suite automatizada; la verificación descrita fue manual.
-- `AccesoDatos` aún contiene credenciales JDBC en código y APIs obsoletas/deprecadas que requieren una etapa posterior.
+### Pruebas y documentación
+- Se añadió la suite JUnit 5 en `Proyecto/proyectoUII/src/test/java/` con 20 pruebas unitarias y 1 prueba de integración PostgreSQL opt-in (`ArticuloRepositoryIntegrationTest`).
+- Se actualizaron `README.md`, `CHANGELOG.md`, `docs/informe-migracion.{fodt,pdf}` y `docs/presentacion-migracion.{fodp,pdf,pptx}`.
