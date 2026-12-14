@@ -1,69 +1,59 @@
 # Diagnóstico inicial y plan de migración
 
 **Proyecto:** `proyectoUII`  
-**Base revisada:** fuentes y configuración del proyecto extraído, PDF de Proyecto 2 (2012) y listado del archivo `Proyecto.rar`  
-**Alcance original:** diagnóstico previo a los cambios. Este informe se actualizó después con los resultados de migración y pruebas.
+**Base revisada:** fuentes y configuración del proyecto extraído, PDF de Proyecto 2 (2012), historial Git hasta el commit `b06e53a` y cambios locales sin confirmar dejados por Copilot  
+**Alcance:** diagnóstico previo de la línea base 2012 y auditoría de continuación del trabajo realizado en este repositorio
 
 ## 1. Comportamiento que debe preservarse
 
 El PDF describe una aplicación de catálogo con inicio de sesión, consulta pública de productos y operaciones de alta, modificación y baja lógica del producto principal restringidas al administrador autenticado. También se deben conservar las plantillas JSF, el registro y las validaciones de usuario. La versión migrada debe mantener estos flujos antes de incorporar una función nueva.
 
-## 2. Estado y hallazgos
+## 2. Estado heredado (2012) y avance ya realizado en el repositorio
 
-En la línea base, el proyecto era una aplicación web JSF de NetBeans/Ant sin `pom.xml`, dependiente de bibliotecas locales; declaraba Java 6 y Java EE Web 1.6, y tenía Tomcat configurado. Durante la migración se añadió un build Maven con Java 17 y Jakarta EE 10.
+En la línea base de 2012, el proyecto era una aplicación web JSF de NetBeans/Ant sin `pom.xml`, dependiente de bibliotecas locales; declaraba Java 6 (`javac.source=1.6`, `javac.target=1.6`) y Java EE Web 1.6 sobre Tomcat. Hasta el commit `b06e53a` y los cambios locales posteriores sin confirmar, ya se realizaron las siguientes tareas:
 
-| Área | Evidencia observada | Consecuencia |
+| Área | Evidencia observada en el repositorio | Estado actual |
 |---|---|---|
-| Java | `javac.source=1.6`, `javac.target=1.6`, plataforma `JDK_1.6` en `nbproject/project.properties` | El build Ant original no satisface `release 17`; se añadió una configuración Maven intermedia para compilar a Java 17. |
-| Plataforma | La configuración original usaba `j2ee.platform=1.6-web`, API Java EE 6 y Tomcat | El build nuevo compila contra Jakarta EE Web 10; el WAR se desplegó en GlassFish 7.1.1 con JRE 17.0.21. |
-| JSF | El build usa Jakarta EE Web API 10 con alcance `provided`; el RAR incluía JARs JSF antiguos en sus artefactos generados | Jakarta Faces 4 lo proporciona GlassFish 7; confirmar que no se empaqueten implementaciones viejas en el WAR final. |
-| JSTL | La línea base usaba `libs.jstl11`; el RAR incluye `jstl.jar` y `standard.jar` | Las vistas migraron a Jakarta Tags y GlassFish procesó las páginas principales. |
-| JDBC | El RAR original contiene `postgresql-9.1-901.jdbc4.jar`; el build nuevo usa PostgreSQL JDBC 42.7.7 | Esquema y seed se probaron en PostgreSQL 16 con encoding LATIN1; la clave del cliente seed quedó alineada con `opp026`. |
-| Beans | Los beans usan `@Named` y ámbitos CDI conservando sus nombres EL; `RegistroCliente` conecta el formulario | Registro de cliente, validación de servidor e inicio de sesión del usuario registrado se probaron en GlassFish/PostgreSQL. |
-| Namespaces Java | Fuentes migradas a `jakarta.faces.*`, `jakarta.servlet.*` y CDI | No quedan referencias `javax.faces`/`javax.servlet` en fuentes, descriptor ni vistas. |
-| Descriptor | `web/WEB-INF/web.xml` ya usa Servlet 6.0 y `jakarta.faces.webapp.FacesServlet`; `beans.xml` declara CDI 4.0 | Se conservaron `/faces/*`, etapa Development, timeout y bienvenida. El filtro propio sigue sin registrarse porque no estaba mapeado originalmente. |
-| Faces config | No se encontró `faces-config.xml` en las fuentes ni en el listado relevante del RAR | No hay un descriptor que migrar; validar si la aplicación depende de registro implícito por anotaciones. |
-| Facelets | Las 16 vistas/plantillas fuente declaran `jakarta.faces.*` y `jakarta.tags.core` | Inicio, catálogo, login y edición cargaron en GlassFish 7.1.1/JDK 17. Las imágenes de las pantallas base respondieron; artículos nuevos requieren un archivo con nombre igual a su clave. |
-| Registro | XHTML enlazado a CDI; inserción parametrizada de usuario y cliente en una operación PostgreSQL | Alta válida, rechazo de datos inválidos, confirmación y login posterior probados. Seed validado con `opp026`. |
-| Autorización | Las acciones de `EdicionArticulo.almacena()` verifican que el bean CDI de sesión sea administrador | Cliente autenticado probó catálogo y acceso directo a edición; no mostró acciones administrativas y la vista presentó sección restringida. Filtro servlet original continúa sin mapearse. |
-| Pruebas | No se encontró suite automatizada en el proyecto fuente | Pruebas manuales cubren registro/login cliente, CRUD admin, vista restringida, búsqueda y paginación; falta automatizarlas. |
-| Datos | `AccesoDatos` fija URL/usuario/contraseña JDBC en código, crea conexiones directamente y sobrescribe `finalize()` | Riesgo operativo y de secretos; revisar configuración externa y ciclo de vida de conexión como parte de la migración, sin cambiar consultas ni reglas de negocio. |
-| Artefactos | El RAR incluye también `build/web` y bibliotecas empaquetadas, además de fuentes | Distinguir fuentes de artefactos generados; evitar migrar copias compiladas y confirmar qué directorio es la fuente de verdad. |
+| Build y Java 17 | `Proyecto/proyectoUII/pom.xml` usa `maven.compiler.release=17`, Jakarta EE Web API 10 (`provided`), PostgreSQL JDBC `42.7.7` y `junit-jupiter` `5.11.4` | Compila 16 fuentes principales y 3 de prueba con JDK 17 y genera el WAR (`mvn clean verify` exitoso) |
+| Namespaces Jakarta | Fuentes Java migradas de `javax.faces.*` y `javax.servlet.*` a `jakarta.*`; solo permanece `javax.imageio.ImageIO` (API estándar JDK) en `EdicionArticulo` | Migrado |
+| Beans CDI | `LoginJB`, `Identificado`, `EdicionArticulo`, `ConsultaArticulos` y `RegistroCliente` usan `@Named` y ámbitos CDI (`@RequestScoped`, `@SessionScoped`, `@ViewScoped`) | Migrado (sin confirmar el ajuste de `LoginJB`) |
+| Descriptores | `web.xml` actualizado a Servlet 6.0 con `FacesServlet` en `/faces/*` y filtro `FiltroAcceso` mapeado a `/faces/articuloEdicion.xhtml`; `beans.xml` en CDI 4.0 | Migrado (`web.xml` sin confirmar; falta confirmar si se incluirá `faces-config.xml` explícito) |
+| Facelets | Las vistas y plantillas en `web/` declaran `jakarta.faces.*` y `jakarta.tags.core`; rutas de imágenes actualizadas a `/producto-imagen/...` | Migrado (cambios en catálogo y edición sin confirmar) |
+| Persistencia y seguridad JDBC | En cambios sin confirmar: `AccesoDatos` externaliza credenciales con `tiendasw.jdbc.*` / `TIENDASW_JDBC_*` (más `.env.example`), elimina `finalize()` y oculta secretos en `toString()`; `Usuario`, `Cliente` y `Articulo` usan `PreparedStatement` | Implementado en árbol de trabajo, pendiente de revisión y commit |
+| Extensión funcional | `ConsultaArticulos` y `consultarCatalogo.xhtml` incorporan búsqueda por clave/nombre/marca/categoría y paginación de 2 artículos por página | Implementado y en commit `cca8fce` (ajuste de imagen sin confirmar) |
+| Gestión de imágenes | En cambios sin confirmar: `ImagenProductoServlet` (`/producto-imagen/*`) con directorio configurable y respaldo; `EdicionArticulo` y `articuloEdicion.xhtml` aceptan carga JPEG de hasta 5 MB | Implementado en árbol de trabajo, pendiente de corrección de manejo de errores y commit |
+| Scripts SQL | En cambios sin confirmar: `creacion.sql` apunta a `UTF8` y `llenado.sql` se normalizó a UTF-8 con `opp026` alineado | Modificado sin confirmar |
+| Pruebas automatizadas | `src/test/java/modelo/` contiene `AccesoDatosTest` (2 pruebas), `ArticuloTest` (4 pruebas) y `ArticuloRepositoryIntegrationTest` (1 prueba opt-in para PostgreSQL) | 6 pruebas unitarias pasan, 1 de integración omitida sin variables `TIENDASW_TEST_DB_*`; falta ampliar cobertura unitaria |
 
-Las referencias `javax.faces.*` y `javax.servlet.*` del código fuente se migraron a Jakarta. Los paquetes estándar Java como `java.*` no se migran. No se encontró uso visible de `javax.persistence` ni descriptor de persistencia en la revisión inicial.
+## 3. Auditoría de continuación: hallazgos pendientes donde quedó Copilot
 
-## 3. Riesgos y puntos por confirmar
+Al inspeccionar a profundidad el repositorio tras la interrupción de Copilot, se detectaron los siguientes puntos abiertos antes de dar el proyecto por terminado:
 
-- GlassFish 7.1.1 (Jakarta EE 10) se desplegó con JDK 17 en un dominio aislado; GlassFish 8.0.5 requiere JDK 21 y no es el runtime objetivo.
-- GlassFish 7.1.1 proporciona Jakarta Faces/Tags; el WAR final no incluye implementaciones duplicadas.
-- Revisar `nbproject/private` y configuración de despliegue local sin publicar credenciales ni datos personales.
-- PostgreSQL 16 temporal permitió validar el catálogo, registro, login y CRUD; una base LATIN1 limpia acepta ahora todo el seed corregido.
-- Las acciones de escritura de artículos se protegen en el método CDI; no se registró el filtro servlet heredado porque no tenía mapeo original. Automatizar pruebas negativas de rol antes de producción.
-- Maven genera el WAR con `release 17`; GlassFish 7.1.1/JDK 17 lo despliega. Registro/login cliente, CRUD admin y acceso cliente restringido se validaron manualmente. La compilación muestra avisos de APIs deprecadas en `AccesoDatos`.
+1. **Cambios sin confirmar en Git:** hay 17 archivos modificados y 3 elementos sin seguimiento (`.env.example`, `ImagenProductoServlet.java` y `Proyecto/proyectoUII/src/test/`) fuera del historial de commits; falta revisarlos y consolidarlos en commits incrementales.
+2. **Defectos e inconsistencias puntuales en código sin confirmar:**
+   - `Cliente.java` declara `AccesoDatos oAD = null;` sin `transient`, ocultando el campo `transient` heredado de `Usuario`.
+   - `EdicionArticulo.almacena()` retorna `"error"` ante excepciones (por ejemplo, imagen no JPEG o mayor a 5 MB) y `"failure"` si no hay filas afectadas, y `LoginJB.login()` retorna `"failure"` / `"error"`; sin embargo, no existen vistas `error.xhtml` ni `failure.xhtml` ni reglas de navegación en `faces-config.xml`, y `articuloEdicion.xhtml` y `login.xhtml` no muestran `<h:messages>` para informar al usuario.
+   - `EdicionArticulo.java` conserva un campo comentado (`//private String sDescOpe = "";`).
+   - `AccesoDatos.java` mantiene `Class.forName("org.postgresql.Driver")` y los validadores almacenan un atributo de instancia `error`.
+   - No existe `faces-config.xml` (requerido revisar explícitamente frente a la consigna de la Fase 2).
+3. **Cobertura limitada de pruebas automatizadas:** no existen pruebas unitarias para `ConsultaArticulos` (filtrado y paginación), `RegistroCliente` (validaciones de servidor), `Identificado`, `FiltroAcceso`, `ImagenProductoServlet` ni los validadores JSF.
+4. **Entregables documentales desactualizados respecto al código sin confirmar:**
+   - `CHANGELOG.md` aún indica `"No se han creado commits en esta actividad."` y refiere `15` fuentes en lugar de `16`.
+   - `docs/informe-migracion.fodt` / `.pdf` y `docs/presentacion-migracion.fodp` / `.pdf` / `.pptx` siguen describiendo como pendientes tareas que ya están implementadas en el árbol de trabajo (credenciales JDBC fijas en `AccesoDatos`, `finalize()`, ausencia de pruebas automatizadas, ausencia de carga de imágenes y filtro sin registrar).
+5. **Verificación de runtime:** en el entorno actual se verificó la compilación Maven con JDK 17 (`release 17`), el empaquetado del WAR y las 6 pruebas unitarias; GlassFish y PostgreSQL no se encuentran activos en este host (el demonio Docker no está en ejecución), por lo que la prueba de integración y el despliegue se validan de forma condicionada o se documentan según evidencia verificable.
 
-## 4. Plan incremental propuesto
+## 4. Plan de continuación en 6 partes incrementales (completado)
 
-Estimaciones preliminares en jornadas de una persona; dependen de la versión final de GlassFish y del acceso a una base de datos de pruebas.
+1. **Parte 1 — Auditoría técnica y diagnóstico de continuación (completada):** inventario del estado heredado de Copilot, compilación/WAR base y brechas detectadas.
+2. **Parte 2 — Corrección de defectos y cierre de código (completada):** se retiró la sombra no `transient` de `Cliente.oAD`, se añadieron `AlmacenImagenes`, `WEB-INF/faces-config.xml` (Jakarta Faces 4.0), `<h:messages>` y manejo limpio de errores y estado en `EdicionArticulo`, `LoginJB`, `articuloEdicion.xhtml` y `login.xhtml`, y se limpiaron los validadores y el código comentado residual.
+3. **Parte 3 — Ampliación de pruebas automatizadas y verificación de build (completada):** se amplió la suite JUnit 5 a 20 pruebas unitarias en verde más 1 prueba de integración PostgreSQL opt-in (`mvn clean verify` exitoso con JDK 17).
+4. **Parte 4 — Consolidación de commits incrementales en Git (completada):** se registraron commits incrementales por área (JDBC/SQL, seguridad/servlets/JSF y suite de pruebas).
+5. **Parte 5 — Actualización de `README.md` y `CHANGELOG.md` (completada):** documentación alineada con el conteo real de fuentes/pruebas y pasos de ejecución.
+6. **Parte 6 — Actualización y regeneración de informe PDF y presentación (completada):** actualización de `docs/informe-migracion.{fodt,pdf}` y `docs/presentacion-migracion.{fodp,pdf,pptx}`.
 
-| Parte | Trabajo | Prioridad | Estimación |
-|---|---|---:|---:|
-| 1. Diagnóstico y línea base | Confirmar fuente de verdad, inventariar configuración/dependencias, acordar versión de GlassFish y registrar flujos de referencia. **Esta es la parte realizada ahora.** | P0 | 0.5–1 día |
-| 2. Build reproducible | Incorporar una compilación mantenible con Java 17 (`release 17`), dependencias explícitas y empaquetado WAR; quitar referencias a bibliotecas locales de NetBeans. **Completado; el build usa Jakarta EE Web 10 y el driver JDBC actualizado.** | P0 | 1–2 días |
-| 3. Migración de APIs y CDI | Migrar imports Java, sustituir managed beans, conservar nombres EL y validar ámbitos/inyección. **Fuentes migradas; los beans y ámbitos CDI se validaron al desplegar en GlassFish.** | P0 | 1–2 días |
-| 4. Descriptores y vistas | Actualizar `web.xml`, agregar `beans.xml` y migrar namespaces Facelets/Tags; confirmar que no hace falta `faces-config.xml`. **Completado; XML validado y pantallas renderizadas en GlassFish 7.1.1/JDK 17.** | P0 | 0.5–1.5 días |
-| 5. Equivalencia funcional | Actualizar JDBC/configuración de datos, desplegar en GlassFish, probar login, catálogo, registro, validaciones y CRUD administrativo; añadir pruebas de regresión. **GlassFish 7.1.1/JDK 17, registro/login cliente, CRUD admin y acceso directo restringido verificados manualmente con DB temporal; automatización pendiente.** | P0 | 2–4 días |
-| 6. Funcionalidad nueva | Implementar filtrado y paginación del catálogo. **Completado: búsqueda por clave/nombre/marca/categoría, dos resultados por página, orden estable por clave; probado con filtro y navegación en GlassFish/JDK 17.** | P1 | 1–2 días |
-| 7. Entrega y documentación | Completar README, changelog, instrucciones de despliegue, evidencias de pruebas, informe final en PDF y presentación. **Completado; fuentes editables, PDF y PPTX disponibles.** | P1 | 1–2 días |
+## 5. Criterios de salida
 
-## 5. Criterios de salida de la migración
-
-- La construcción declara explícitamente Java 17 y termina sin errores.
-- El WAR se despliega en la versión acordada de GlassFish sin duplicar APIs que proporciona el servidor.
-- Las pantallas principales conservan rutas y comportamiento observable: inicio, login/logout, catálogo público, registro/validación y operaciones administrativas.
-- Los filtros y permisos no permiten operaciones administrativas sin autenticación y rol adecuado.
-- Las pruebas ejercitan tanto reglas de negocio como despliegue y acceso a la base de datos de pruebas.
-- README y changelog reflejan la configuración realmente validada; las credenciales se documentan solo si son deliberadamente de prueba y nunca como secretos de producción.
-
-## 6. Resultado de la validación en servidor
-
-La aplicación se desplegó en GlassFish 7.1.1 con JDK 17. Se probaron registro/login de cliente, login/logout admin, catálogo poblado, modificación, alta y baja lógica, junto con acceso directo restringido para cliente. También se verificaron búsqueda por texto y paginación del catálogo: dos filas por página, búsqueda `AutoCAD` a un resultado y limpieza del filtro. El XHTML del registro usa CDI y persistencia parametrizada; la autorización de escritura comprueba rol admin en la acción CDI. Se corrigieron rutas de recursos, conversión de fecha y clave del cliente seed; la carga completa se validó con LATIN1. Permanecen imágenes faltantes para artículos nuevos y falta de automatización; el filtro heredado sigue sin registrar.
+- La compilación con `maven.compiler.release=17` termina sin errores y genera el WAR en `Proyecto/proyectoUII/target/`.
+- Todas las pruebas unitarias pasan tras el último cambio sin aserciones omitidas ni relajadas, y el código nuevo o modificado no contiene comentarios agregados.
+- El historial Git contiene commits incrementales limpios y sin archivos temporales o cambios pendientes.
+- `README.md`, `CHANGELOG.md`, `docs/informe-migracion.pdf` y `docs/presentacion-migracion.{pptx,pdf}` reflejan exactamente el estado verificado del proyecto.

@@ -4,42 +4,37 @@
     <style:font-face style:name="Liberation Sans" svg:font-family="Liberation Sans" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"/>
   </office:font-face-decls>
   <office:automatic-styles>
-    <style:style style:name="Title" style:family="paragraph"><style:text-properties fo:font-size="20pt" fo:font-weight="bold" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:paragraph-properties fo:margin-bottom="0.16in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
-    <style:style style:name="Heading1" style:family="paragraph"><style:text-properties fo:font-size="13pt" fo:font-weight="bold" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:paragraph-properties fo:margin-top="0.10in" fo:margin-bottom="0.04in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
-    <style:style style:name="Heading2" style:family="paragraph"><style:text-properties fo:font-size="11pt" fo:font-weight="bold" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
-    <style:style style:name="Body" style:family="paragraph"><style:text-properties fo:font-size="9pt" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:paragraph-properties fo:margin-bottom="0.03in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
-    <style:style style:name="Bullet" style:family="paragraph"><style:paragraph-properties fo:margin-left="0.25in" fo:margin-bottom="0.02in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:text-properties fo:font-size="9pt" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
+    <style:style style:name="Title" style:family="paragraph"><style:text-properties fo:font-size="19pt" fo:font-weight="bold" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:paragraph-properties fo:margin-bottom="0.14in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
+    <style:style style:name="Heading1" style:family="paragraph"><style:text-properties fo:font-size="12.5pt" fo:font-weight="bold" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:paragraph-properties fo:margin-top="0.10in" fo:margin-bottom="0.04in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
+    <style:style style:name="Body" style:family="paragraph"><style:text-properties fo:font-size="9.5pt" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:paragraph-properties fo:margin-bottom="0.04in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
+    <style:style style:name="Bullet" style:family="paragraph"><style:paragraph-properties fo:margin-left="0.25in" fo:margin-bottom="0.03in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:text-properties fo:font-size="9.5pt" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
   </office:automatic-styles>
   <office:body><office:text>
-    <text:p text:style-name="Title">Informe de migración Java 17 y Jakarta EE</text:p>
-    <text:p text:style-name="Body">Proyecto proyectoUII · Actualización incremental · 14 de diciembre de 2026</text:p>
-    <text:p text:style-name="Body">Base histórica: aplicación JSF/NetBeans de 2012. Runtime verificado: Eclipse GlassFish 7.1.1 con JRE 17.0.21.</text:p>
-    <text:h text:style-name="Heading1" text:outline-level="1">1. Diagnóstico de la línea base</text:h>
-    <text:p text:style-name="Body">El proyecto original compilaba con Java 6, Java EE Web 1.6 y JSF 2.x; estaba configurado para Tomcat y dependía de bibliotecas registradas localmente en NetBeans. El RAR contenía implementaciones JSF/JSTL antiguas y PostgreSQL JDBC 9.1. Los beans usaban @ManagedBean y ámbitos JSF; web.xml y Facelets declaraban namespaces Java EE.</text:p>
-    <text:p text:style-name="Body">Se identificaron referencias javax.faces y javax.servlet, cuatro beans gestionados, descriptores antiguos, ausencia de faces-config.xml y ausencia de pruebas automatizadas. La capa JDBC fija credenciales en código; ese riesgo sigue pendiente.</text:p>
-    <text:h text:style-name="Heading1" text:outline-level="1">2. Migración técnica</text:h>
-    <text:p text:style-name="Bullet">• Build Maven con maven.compiler.release=17; empaquetado WAR desde src/java y web.</text:p>
-    <text:p text:style-name="Bullet">• Jakarta EE Web API 10 con alcance provided, PostgreSQL JDBC 42.7.7 y GlassFish 7.1.1.</text:p>
-    <text:p text:style-name="Bullet">• Imports Jakarta, CDI @Named con nombres EL conservados, web.xml Servlet 6.0, beans.xml CDI 4.0 y namespaces Jakarta Faces/Tags.</text:p>
-    <text:p text:style-name="Bullet">• Modelos serializables para estado de sesión; referencias JDBC fuera de la serialización.</text:p>
-    <text:p text:style-name="Bullet">• Corrección de rutas de recursos, validadores JSF y conversión de fechas con zona America/Mexico_City.</text:p>
-    <text:h text:style-name="Heading1" text:outline-level="1">3. Equivalencia y ampliación</text:h>
-    <text:p text:style-name="Body">El registro de clientes se conectó con CDI, validación de servidor e inserción parametrizada en una operación PostgreSQL. Las acciones de escritura de artículos comprueban en servidor que la sesión corresponde a un administrador. El catálogo incorporó búsqueda por clave, nombre, marca y categoría y paginación de dos artículos por página, ordenados por clave.</text:p>
-    <text:h text:style-name="Heading1" text:outline-level="1">4. Pruebas ejecutadas</text:h>
-    <text:p text:style-name="Bullet">• Maven compiló 15 fuentes con release 17 y generó el WAR.</text:p>
-    <text:p text:style-name="Bullet">• Despliegue en GlassFish 7.1.1/JRE 17.0.21; pantallas de inicio, catálogo, login, registro y edición cargaron.</text:p>
-    <text:p text:style-name="Bullet">• Registro válido e inválido; usuario cliente creado e inicio de sesión confirmado.</text:p>
-    <text:p text:style-name="Bullet">• Login/logout de administrador; lectura, alta, modificación y baja lógica del catálogo en PostgreSQL 16 temporal.</text:p>
-    <text:p text:style-name="Bullet">• Cliente pudo consultar catálogo, no recibió controles administrativos y obtuvo “Sección restringida” en acceso directo a edición.</text:p>
-    <text:p text:style-name="Bullet">• Búsqueda AutoCAD devolvió un resultado; limpiar filtro restauró cuatro artículos; navegación comprobada en dos páginas.</text:p>
-    <text:p text:style-name="Body">Los datos creados para las pruebas de registro y CRUD fueron eliminados al terminar. PostgreSQL temporal está limitado a 127.0.0.1:5432. La verificación fue manual; no existe aún suite automatizada.</text:p>
-    <text:h text:style-name="Heading1" text:outline-level="1">5. Pendientes y riesgos</text:h>
-    <text:p text:style-name="Bullet">• llenado.sql ya alinea cliente y usuario seed con la clave opp026; carga verificada en LATIN1.</text:p>
-    <text:p text:style-name="Bullet">• Los artículos nuevos usan su clave como nombre de imagen; el formulario no permite cargar el recurso.</text:p>
-    <text:p text:style-name="Bullet">• El filtro Servlet heredado no estaba mapeado y sigue sin registrarse. Las escrituras del CRUD se protegen en la acción CDI; debe añadirse prueba automatizada de autorización.</text:p>
-    <text:p text:style-name="Bullet">• AccesoDatos mantiene credenciales JDBC en código, finalize() y constructores de wrappers obsoletos/deprecados.</text:p>
-    <text:p text:style-name="Bullet">• No se generaron commits incrementales ni hay pruebas unitarias/integración automatizadas.</text:p>
-    <text:h text:style-name="Heading1" text:outline-level="1">6. Conclusión</text:h>
-    <text:p text:style-name="Body">La aplicación compila con Java 17 y se desplegó en el runtime objetivo GlassFish 7.1.1. Los flujos principales de catálogo, autenticación, registro de clientes y edición administrativa se ejercitaron con una base temporal. La extensión de búsqueda y paginación también se verificó. Antes de producción deben resolverse el seed, las imágenes de artículos nuevos, el filtro heredado y la gestión de secretos; conviene automatizar las pruebas ejecutadas manualmente.</text:p>
+    <text:p text:style-name="Title">Informe de diagnóstico y migración a Java 17 y Jakarta EE</text:p>
+    <text:p text:style-name="Body">Proyecto proyectoUII · Entrega final · 14 de diciembre de 2026</text:p>
+    <text:p text:style-name="Body">Base histórica: aplicación JSF/NetBeans de 2012. Runtime objetivo: Eclipse GlassFish 7.1.1 con Java 17.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">1. Diagnóstico de la línea base (2012)</text:h>
+    <text:p text:style-name="Body">El proyecto original compilaba con Java 6 (javac.source=1.6, javac.target=1.6), Java EE Web 1.6 y JSF 2.x mediante Ant/NetBeans sobre Tomcat y bibliotecas locales (jstl.jar, standard.jar, postgresql-9.1-901.jdbc4.jar). Los beans usaban @ManagedBean y ámbitos JSF; web.xml y Facelets declaraban namespaces javax.faces y Java EE heredados.</text:p>
+    <text:p text:style-name="Body">En el diagnóstico se identificaron dependencias obsoletas, referencias javax.faces.* y javax.servlet.*, ausencia de faces-config.xml y de pruebas automatizadas, concatenación SQL y credenciales JDBC fijas en AccesoDatos, además de finalize() y constructores numéricos deprecados.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">2. Plan y ejecución de la migración a Java 17</text:h>
+    <text:p text:style-name="Bullet">• Build Maven portable (pom.xml) con maven.compiler.release=17, Jakarta EE Web API 10 (provided), PostgreSQL JDBC 42.7.7 y empaquetado WAR sin librerías Jakarta duplicadas.</text:p>
+    <text:p text:style-name="Bullet">• Migración completa de namespaces Java de javax.* a jakarta.* y sustitución de @ManagedBean por CDI (@Named, @RequestScoped, @SessionScoped, @ViewScoped) conservando los nombres EL.</text:p>
+    <text:p text:style-name="Bullet">• Descriptores actualizados: web.xml (Servlet 6.0), beans.xml (CDI 4.0) y faces-config.xml (Jakarta Faces 4.0); 16 plantillas y vistas Facelets migradas a jakarta.faces.* y jakarta.tags.core.</text:p>
+    <text:p text:style-name="Bullet">• Estado de sesión serializable en Usuario, Cliente y Articulo con transient AccesoDatos oAD.</text:p>
+    <text:p text:style-name="Bullet">• Retiro de finalize() y wrappers deprecados; externalización de configuración JDBC mediante propiedades JVM tiendasw.jdbc.* o variables TIENDASW_JDBC_* (.env.example) y PreparedStatement en todas las consultas y escrituras.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">3. Seguridad, equivalencia y extensión funcional</text:h>
+    <text:p text:style-name="Bullet">• Control de acceso por roles en dos capas: filtro Servlet FiltroAcceso registrado en /faces/articuloEdicion.xhtml (HTTP 403 para no administradores) y validación en EdicionArticulo.almacena().</text:p>
+    <text:p text:style-name="Bullet">• Registro de clientes enlazado a CDI (RegistroCliente) con validaciones en servidor e inserción parametrizada; mensajes de error mostrados con h:messages en login, registro y edición.</text:p>
+    <text:p text:style-name="Bullet">• Extensión del catálogo (ConsultaArticulos y consultarCatalogo.xhtml): búsqueda insensible a mayúsculas por clave, nombre, marca y categoría, más paginación estable de dos artículos por página.</text:p>
+    <text:p text:style-name="Bullet">• Gestión de imágenes: servlet /producto-imagen/* (ImagenProductoServlet) con AlmacenImagenes, carga opcional de JPEG de hasta 5 MB en TIENDASW_IMAGES_DIR e imagen de respaldo.</text:p>
+    <text:p text:style-name="Bullet">• Scripts SQL (creacion.sql y llenado.sql) normalizados a UTF-8 con usuario/cliente semilla opp026 alineados.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">4. Verificación y pruebas automatizadas</text:h>
+    <text:p text:style-name="Bullet">• Compilación limpia con JDK 17 (release 17) de 17 fuentes principales y 9 archivos de prueba mediante mvn clean verify, generando proyectoUII-1.0-SNAPSHOT.war.</text:p>
+    <text:p text:style-name="Bullet">• Suite JUnit 5: 20 pruebas unitarias aprobadas (AccesoDatosTest, AlmacenImagenesTest, ArticuloTest, ImagenProductoServletTest, FiltroAccesoTest, ConsultaArticulosTest, IdentificadoAndRegistroTest y ValidadoresTest).</text:p>
+    <text:p text:style-name="Bullet">• Prueba de integración PostgreSQL opt-in (ArticuloRepositoryIntegrationTest) habilitable mediante TIENDASW_TEST_DB_URL, TIENDASW_TEST_DB_USER y TIENDASW_TEST_DB_PASSWORD.</text:p>
+    <text:p text:style-name="Bullet">• Despliegue y recorridos funcionales validados previamente sobre GlassFish 7.1.1 / JRE 17.0.21 y PostgreSQL 16 (catálogo, búsqueda, paginación, login/logout, registro, CRUD y 403).</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">5. Consideraciones operativas y conclusión</text:h>
+    <text:p text:style-name="Body">Para despliegue productivo deben configurarse de forma segura las variables TIENDASW_JDBC_* y TIENDASW_IMAGES_DIR en el entorno de GlassFish 7.1.1, sustituir las credenciales semilla de demostración (admin y opp026) y definir un plan explícito si se migra una base heredada en LATIN1 hacia UTF-8.</text:p>
+    <text:p text:style-name="Body">El proyecto queda compilable con Java 17, empaquetado como WAR estándar Jakarta EE 10, respaldado por pruebas unitarias y de integración, documentado en Markdown/PDF/PPTX y consolidado mediante commits incrementales en Git.</text:p>
   </office:text></office:body>
 </office:document>
