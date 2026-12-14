@@ -2,6 +2,7 @@ package modelo;
 
 import java.sql.Date;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -100,6 +101,26 @@ public final class AccesoDatos {
         ret = ejecutarComando(vTransaction);
  
         return ret;     
+    }
+
+    public synchronized int ejecutarComandoPreparado(String psStatement, Object... parametros)
+            throws Exception {
+        try {
+            oConexion.setAutoCommit(false);
+            try (PreparedStatement stmt = oConexion.prepareStatement(psStatement)) {
+                for (int i = 0; i < parametros.length; i++) {
+                    stmt.setObject(i + 1, parametros[i]);
+                }
+                int ret = stmt.executeUpdate();
+                oConexion.commit();
+                return ret;
+            }
+        } catch (SQLException e) {
+            oConexion.rollback();
+            throw e;
+        } finally {
+            oConexion.setAutoCommit(true);
+        }
     }
         
     /**

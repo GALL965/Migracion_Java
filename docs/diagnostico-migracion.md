@@ -19,13 +19,14 @@ En la línea base, el proyecto era una aplicación web JSF de NetBeans/Ant sin `
 | JSF | El build usa Jakarta EE Web API 10 con alcance `provided`; el RAR incluía JARs JSF antiguos en sus artefactos generados | Jakarta Faces 4 lo proporciona GlassFish 7; confirmar que no se empaqueten implementaciones viejas en el WAR final. |
 | JSTL | La línea base usaba `libs.jstl11`; el RAR incluye `jstl.jar` y `standard.jar` | Las vistas migraron a Jakarta Tags y GlassFish procesó las páginas principales. |
 | JDBC | El RAR original contiene `postgresql-9.1-901.jdbc4.jar`; el build nuevo usa PostgreSQL JDBC 42.7.7 | El esquema y catálogo se probaron en PostgreSQL 16 temporal con encoding LATIN1. `llenado.sql` falla al insertar el cliente `opp` porque solo crea `opp026` en `usuario`. |
-| Beans | Los cuatro beans migrados usan `@Named` y ámbitos CDI con los nombres EL originales | `Identificado` se inyecta en `LoginJB`; `Articulo` y `Usuario` son serializables. GlassFish habilitó CDI y renderizó las pantallas, pero login con base de datos queda pendiente. |
+| Beans | Los beans usan `@Named` y ámbitos CDI conservando sus nombres EL; `RegistroCliente` conecta el formulario | Registro de cliente, validación de servidor e inicio de sesión del usuario registrado se probaron en GlassFish/PostgreSQL. |
 | Namespaces Java | Fuentes migradas a `jakarta.faces.*`, `jakarta.servlet.*` y CDI | No quedan referencias `javax.faces`/`javax.servlet` en fuentes, descriptor ni vistas. |
 | Descriptor | `web/WEB-INF/web.xml` ya usa Servlet 6.0 y `jakarta.faces.webapp.FacesServlet`; `beans.xml` declara CDI 4.0 | Se conservaron `/faces/*`, etapa Development, timeout y bienvenida. El filtro propio sigue sin registrarse porque no estaba mapeado originalmente. |
 | Faces config | No se encontró `faces-config.xml` en las fuentes ni en el listado relevante del RAR | No hay un descriptor que migrar; validar si la aplicación depende de registro implícito por anotaciones. |
 | Facelets | Las 16 vistas/plantillas fuente declaran `jakarta.faces.*` y `jakarta.tags.core` | Inicio, catálogo, login y edición cargaron en GlassFish 7.1.1/JDK 17. Las imágenes de las pantallas base respondieron; artículos nuevos requieren un archivo con nombre igual a su clave. |
-| Registro | El XHTML usa campos sin binding CDI y outcome `clienteRegistrado`; `Cliente.insertar()` tiene SQL de valores incompatible con columnas | El flujo de registro no se puede validar como funcional sin corregir esta implementación heredada. |
-| Pruebas | No se encontró suite automatizada en el proyecto fuente | Se probaron manualmente login/logout admin, lectura de catálogo, edición, alta y baja lógica en DB temporal; faltan automatización y pruebas de registro/cliente. |
+| Registro | XHTML enlazado a CDI; inserción parametrizada de usuario y cliente en una operación PostgreSQL | Alta válida, rechazo de datos inválidos, confirmación y login posterior probados. El seed aún tiene inconsistencia `opp`/`opp026`. |
+| Autorización | Las acciones de `EdicionArticulo.almacena()` verifican que el bean CDI de sesión sea administrador | Cliente autenticado probó catálogo y acceso directo a edición; no mostró acciones administrativas y la vista presentó sección restringida. Filtro servlet original continúa sin mapearse. |
+| Pruebas | No se encontró suite automatizada en el proyecto fuente | Pruebas manuales cubren registro/login cliente, CRUD admin, vista restringida, búsqueda y paginación; falta automatizarlas. |
 | Datos | `AccesoDatos` fija URL/usuario/contraseña JDBC en código, crea conexiones directamente y sobrescribe `finalize()` | Riesgo operativo y de secretos; revisar configuración externa y ciclo de vida de conexión como parte de la migración, sin cambiar consultas ni reglas de negocio. |
 | Artefactos | El RAR incluye también `build/web` y bibliotecas empaquetadas, además de fuentes | Distinguir fuentes de artefactos generados; evitar migrar copias compiladas y confirmar qué directorio es la fuente de verdad. |
 
@@ -36,9 +37,9 @@ Las referencias `javax.faces.*` y `javax.servlet.*` del código fuente se migrar
 - GlassFish 7.1.1 (Jakarta EE 10) se desplegó con JDK 17 en un dominio aislado; GlassFish 8.0.5 requiere JDK 21 y no es el runtime objetivo.
 - GlassFish 7.1.1 proporciona Jakarta Faces/Tags; el WAR final no incluye implementaciones duplicadas.
 - Revisar `nbproject/private` y configuración de despliegue local sin publicar credenciales ni datos personales.
-- PostgreSQL 16 temporal permitió validar el catálogo y CRUD; cerrar la brecha de clave foránea en el seed y reparar el registro de clientes antes de considerar esa pantalla operativa.
-- La autenticación actual guarda un objeto en sesión y un filtro propio aplica el control de acceso; se debe probar el comportamiento completo antes de plantear reemplazarlo por Jakarta Security.
-- Maven genera el WAR con `release 17`; GlassFish 7.1.1/JDK 17 lo despliega. Se validaron manualmente sesión admin, catálogo y CRUD en PostgreSQL temporal. Registro cliente, autorización directa y automatización siguen pendientes. La compilación muestra avisos de APIs deprecadas en `AccesoDatos`.
+- PostgreSQL 16 temporal permitió validar el catálogo, registro, login y CRUD; corregir la clave `opp`/`opp026` en el seed para habilitar el cliente de ejemplo.
+- Las acciones de escritura de artículos se protegen en el método CDI; no se registró el filtro servlet heredado porque no tenía mapeo original. Automatizar pruebas negativas de rol antes de producción.
+- Maven genera el WAR con `release 17`; GlassFish 7.1.1/JDK 17 lo despliega. Registro/login cliente, CRUD admin y acceso cliente restringido se validaron manualmente. La compilación muestra avisos de APIs deprecadas en `AccesoDatos`.
 
 ## 4. Plan incremental propuesto
 
@@ -50,9 +51,9 @@ Estimaciones preliminares en jornadas de una persona; dependen de la versión fi
 | 2. Build reproducible | Incorporar una compilación mantenible con Java 17 (`release 17`), dependencias explícitas y empaquetado WAR; quitar referencias a bibliotecas locales de NetBeans. **Completado; el build usa Jakarta EE Web 10 y el driver JDBC actualizado.** | P0 | 1–2 días |
 | 3. Migración de APIs y CDI | Migrar imports Java, sustituir managed beans, conservar nombres EL y validar ámbitos/inyección. **Fuentes migradas; los beans y ámbitos CDI se validaron al desplegar en GlassFish.** | P0 | 1–2 días |
 | 4. Descriptores y vistas | Actualizar `web.xml`, agregar `beans.xml` y migrar namespaces Facelets/Tags; confirmar que no hace falta `faces-config.xml`. **Completado; XML validado y pantallas renderizadas en GlassFish 7.1.1/JDK 17.** | P0 | 0.5–1.5 días |
-| 5. Equivalencia funcional | Actualizar JDBC/configuración de datos, desplegar en GlassFish, probar login, catálogo, registro, validaciones y CRUD administrativo; añadir pruebas de regresión. **GlassFish 7.1.1/JDK 17 y login/logout, catálogo, edición, alta y baja lógica verificados con DB temporal. Registro y autorización directa pendientes por defectos heredados.** | P0 | 2–4 días |
-| 6. Funcionalidad nueva | Implementar filtrado y paginación del catálogo como extensión inicial propuesta; cubrir criterios de orden, filtros y navegación con pruebas. | P1 | 1–2 días |
-| 7. Entrega y documentación | Completar README, changelog, instrucciones de despliegue, evidencias de pruebas, informe final en PDF y presentación. | P1 | 1–2 días |
+| 5. Equivalencia funcional | Actualizar JDBC/configuración de datos, desplegar en GlassFish, probar login, catálogo, registro, validaciones y CRUD administrativo; añadir pruebas de regresión. **GlassFish 7.1.1/JDK 17, registro/login cliente, CRUD admin y acceso directo restringido verificados manualmente con DB temporal; automatización pendiente.** | P0 | 2–4 días |
+| 6. Funcionalidad nueva | Implementar filtrado y paginación del catálogo. **Completado: búsqueda por clave/nombre/marca/categoría, dos resultados por página, orden estable por clave; probado con filtro y navegación en GlassFish/JDK 17.** | P1 | 1–2 días |
+| 7. Entrega y documentación | Completar README, changelog, instrucciones de despliegue, evidencias de pruebas, informe final en PDF y presentación. **Completado; fuentes editables, PDF y PPTX disponibles.** | P1 | 1–2 días |
 
 ## 5. Criterios de salida de la migración
 
@@ -65,4 +66,4 @@ Estimaciones preliminares en jornadas de una persona; dependen de la versión fi
 
 ## 6. Resultado de la validación en servidor
 
-La aplicación se desplegó en GlassFish 7.1.1 con JDK 17. Login/logout del administrador, catálogo poblado, modificación, alta y baja lógica se ejercitaron con PostgreSQL 16 temporal. Se corrigieron los recursos relativos bajo `/faces`, el preview vacío del alta y el patrón/zona de los convertidores de fecha; la fecha de prueba se conservó correctamente. El registro de cliente sigue bloqueado por defectos preexistentes del XHTML/SQL, el script seed tiene una clave foránea inconsistente y los artículos nuevos no disponen de una imagen si no se agrega el archivo correspondiente. El filtro heredado sigue sin mapearse como en el descriptor original y requiere revisión de autorización directa.
+La aplicación se desplegó en GlassFish 7.1.1 con JDK 17. Se probaron registro/login de cliente, login/logout admin, catálogo poblado, modificación, alta y baja lógica, junto con acceso directo restringido para cliente. También se verificaron búsqueda por texto y paginación del catálogo: dos filas por página, búsqueda `AutoCAD` a un resultado y limpieza del filtro. El XHTML del registro usa CDI y persistencia parametrizada; la autorización de escritura comprueba rol admin en la acción CDI. Se corrigieron rutas de recursos y conversión de fecha. Permanecen la clave foránea inconsistente en el seed, imágenes faltantes para artículos nuevos y falta de automatización; el filtro heredado sigue sin registrar.

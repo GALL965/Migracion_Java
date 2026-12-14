@@ -56,7 +56,7 @@ public class Articulo implements Serializable {
     
         sQuery = "select clave, nombre, marca, fechaSalida, tipo, precio, existencia," +
                 " requisitosHW, requisitosSW, descripcion, imagen, bajalogica" +
-                " from  articulo where bajalogica=0;";
+            " from  articulo where bajalogica=0 order by clave;";
         
         if (oAD == null) {
             oAD = new AccesoDatos();

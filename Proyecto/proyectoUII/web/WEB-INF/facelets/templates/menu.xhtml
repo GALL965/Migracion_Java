@@ -22,6 +22,8 @@
         <div class="but_razd" ></div>
         <c:choose>
             <c:when test="${ !oIdentificado.identificado}">
+                <h:link value="Registro" outcome="registrarCliente"/>
+                <div class="but_razd"></div>
                 <h:link value="Login" outcome="login"/>
             </c:when>
             <c:otherwise>

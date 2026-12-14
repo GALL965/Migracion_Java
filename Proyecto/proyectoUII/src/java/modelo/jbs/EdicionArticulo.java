@@ -2,17 +2,28 @@ package modelo.jbs;
 import modelo.Articulo;
 import java.io.Serializable;
 import jakarta.enterprise.context.SessionScoped;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 @Named("oEdicion")
 @SessionScoped
 public class EdicionArticulo implements Serializable {
+    @Inject
+    private Identificado identificado;
     private String sOpe = "";
     private String claveArticulo = "";
     //private String sDescOpe = "";
     private Articulo oArticulo = new Articulo();
     
     public String almacena() {
+        if (identificado == null || !identificado.isAdministrador()) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Se requiere una sesión de administrador.", null));
+            return null;
+        }
+
         String sRet = "consultarCatalogo";
         int nAfec = 0;
         

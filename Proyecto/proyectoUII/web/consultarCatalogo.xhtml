@@ -15,6 +15,13 @@
                 <p><br/><br/></p>
                 <div style="height:8px"></div>
                 <h:form id="articulos">
+                    <h:panelGroup layout="block" styleClass="catalogoControles">
+                        <h:outputLabel for="filtroCatalogo" value="Buscar en catálogo"/>
+                        <h:inputText id="filtroCatalogo" value="#{oConsArticulos.filtro}"/>
+                        <h:commandButton class="submit2" value="Buscar" action="#{oConsArticulos.buscar}"/>
+                        <h:commandButton class="submit2" value="Limpiar" action="#{oConsArticulos.limpiarFiltro}"/>
+                        <h:outputText value="#{oConsArticulos.totalArticulos} resultados"/>
+                    </h:panelGroup>
                     <h:dataTable value="#{oConsArticulos.lista}" var="oArt" border="1" width="650px" styleClass="tablaCreada">
                         <h:column>
                             <h:panelGrid columns="1" width="650px" columnClasses="articulo">
@@ -91,6 +98,11 @@
                             <h:outputText class="txtDescripcion" value="#{oArt.descripcion}"/>
                         </h:column>
                     </h:dataTable>
+                    <h:panelGroup layout="block" styleClass="catalogoPaginacion">
+                        <h:commandButton class="submit2" value="Anterior" action="#{oConsArticulos.paginaAnterior}" disabled="#{!oConsArticulos.hayAnterior}"/>
+                        <h:outputText value="Página #{oConsArticulos.paginaVisible} de #{oConsArticulos.numeroPaginas}"/>
+                        <h:commandButton class="submit2" value="Siguiente" action="#{oConsArticulos.paginaSiguiente}" disabled="#{!oConsArticulos.haySiguiente}"/>
+                    </h:panelGroup>
                     <tr>
                         <td id="boton" colspan="6" align="right">
                             <h:commandButton class="submit2" value="Enviar" rendered="#{oIdentificado.cliente}"/>

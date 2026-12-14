@@ -8,50 +8,50 @@
         <ui:define name="cuerpo">
             <div id="left">
                 <p><h:graphicImage url="/images/img51.jpg" class="img_l"/><h:outputText class="span_cont" value="Registro de clientes"/><br /></p>
-                <p><h:outputText value="Para darle un mejor servicio, registre sus datos. asdfafds"/></p>
+                <p><h:outputText value="Para darle un mejor servicio, registre sus datos."/></p>
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><br/><br/></p>
                 <div style="height:8px"></div>
                 <h:form>
+                    <h:messages globalOnly="true" style="color:red"/>
                     <h:panelGrid>
                         <h:outputText id="avisoNick"/>
                         <h:outputText class="txtTexto" value="Nombre de la cuenta:"/>
-                        <h:inputText id="txtNick" class="fondo" name="txtNick"/>
+                        <h:inputText id="txtNick" class="fondo" value="#{oRegistroCliente.clave}" required="true"/>
                         
                         <h:outputText id="avisoPsswd"/>
                         <h:outputText class="txtTexto" value="Contrase&ntilde;a:"/>
-                        <h:inputSecret id="txtPsswd1" class="fondo" name="txtPsswd1"/>
+                        <h:inputSecret id="txtPsswd1" class="fondo" value="#{oRegistroCliente.psswd}" required="true"/>
                         <h:outputText class="txtTexto" value="Repetir contrase&ntilde;a:"/>
-                        <h:inputSecret id="txtPsswd2" class="fondo" name="txtPsswd2"/>
+                        <h:inputSecret id="txtPsswd2" class="fondo" value="#{oRegistroCliente.confirmarPsswd}" required="true"/>
 
                         <h:outputText id="avisoNom"/>
                         <h:outputText class="txtTexto" value="Nombre:"/>
-                        <h:inputText id="txtNom" class="fondo" name="txtNom"/>
+                        <h:inputText id="txtNom" class="fondo" value="#{oRegistroCliente.nombreUsuario}" required="true"/>
 
                         <h:outputText id="avisoApP"/>
                         <h:outputText class="txtTexto" value="Apellido paterno:"/>
-                        <h:inputText id="txtApP" class="fondo" name="txtApP"/>
+                        <h:inputText id="txtApP" class="fondo" value="#{oRegistroCliente.apellidoP}" required="true"/>
 
                         <h:outputText id="avisoApM"/>
                         <h:outputText class="txtTexto" value="Apellido materno:"/>
-                        <h:inputText id="txtApM" class="fondo" name="txtApM"/>
+                        <h:inputText id="txtApM" class="fondo" value="#{oRegistroCliente.apellidoM}" required="true"/>
                         
                         <h:outputText id="avisoTel"/>
                         <h:outputText class="txtTexto" value="Tel&eacute;fono fijo:"/>
-                        <h:inputText id="txtTel" class="fondo" name="txtTel"/>
+                        <h:inputText id="txtTel" class="fondo" value="#{oRegistroCliente.telefonoF}" required="true"/>
 
                         <h:outputText id="avisoCel"/>
                         <h:outputText class="txtTexto" value="Tel&eacute;fono celular:"/>
-                        <h:inputText id="txtCel" class="fondo" name="txtCel"/>
+                        <h:inputText id="txtCel" class="fondo" value="#{oRegistroCliente.telefonoC}"/>
 
                         <h:outputText id="avisoCorreoE"/>
                         <h:outputText class="txtTexto" value="Correo electr&oacute;nico:"/>
-                        <h:inputText id="txtCorreoE" class="fondo" name="txtCorreoE"/>
+                        <h:inputText id="txtCorreoE" class="fondo" value="#{oRegistroCliente.correoE}" required="true"/>
                             
                         <f:facet name="footer">
-                            <h:commandButton class="submit2" value="Enviar" action="clienteRegistrado"
-                                             onclick="return validar(txtNick.value, txtPsswd1.value, txtPsswd2.value, txtNom.value, txtApP.value, txtApM.value, txtTel.value, txtCel.value, txtCorreoE.value);"/>
+                            <h:commandButton class="submit2" value="Enviar" action="#{oRegistroCliente.registrar}"/>
                         </f:facet>
                     </h:panelGrid>
                 </h:form>

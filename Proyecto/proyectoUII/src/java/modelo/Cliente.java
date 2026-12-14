@@ -71,36 +71,28 @@ public class Cliente extends Usuario {
     
     public int insertar() throws Exception {
         int nRet = 0;
-        String sQuery = "";
+        String sQuery = "WITH nuevo_usuario AS ("
+                + "INSERT INTO usuario (clave, psswd, tipo) VALUES (?, ?, 1) RETURNING clave) "
+                + "INSERT INTO cliente (clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE) "
+                + "SELECT clave, ?, ?, ?, ?, ?, ? FROM nuevo_usuario";
         
         if (this.clave == null || this.clave.equals("") ||
-            this.psswd == null || this.psswd.equals("")) {
+            this.psswd == null || this.psswd.equals("") ||
+            this.nombreUsuario == null || this.apellidoP == null || this.apellidoM == null ||
+            this.telefonoF == null || this.correoE == null) {
             throw new Exception("Cliente.insertar: error de programación, faltan datos");
-	} else {
-            nRet = 0;
-            sQuery = "begin;"
-                    + "insert into usuario (clave, psswd, tipo)" +
-                    " values ('" + this.clave + "', '" + this.psswd + "', tipo=1);"
-                    + "insert into cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE)"
-                    + " values ('" + this.clave + "', '" + this.nombreUsuario +
-                    "', '" + this.apellidoP + "', '" + this.apellidoM +
-                    "', '" + this.telefonoF + "', '" + this.telefonoC +
-                    "', '" + this.correoE + "', 1);"
-                    + "commit;";
+        }
 
-            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
-              supone que ya viene conectado*/
-            if (oAD == null){
-                oAD = new AccesoDatos();
-		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-		oAD.desconectar();
-                oAD = null;
-            }
-            else{
-		nRet = oAD.ejecutarComando(sQuery);
-            }
-	}
+        oAD = new AccesoDatos();
+        try {
+            oAD.conectar();
+            nRet = oAD.ejecutarComandoPreparado(sQuery, this.clave, this.psswd,
+                    this.nombreUsuario, this.apellidoP, this.apellidoM,
+                    this.telefonoF, this.telefonoC, this.correoE);
+        } finally {
+            oAD.desconectar();
+            oAD = null;
+        }
         return nRet;
     }
 }

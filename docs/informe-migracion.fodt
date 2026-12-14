@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+  <office:font-face-decls>
+    <style:font-face style:name="Liberation Sans" svg:font-family="Liberation Sans" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"/>
+  </office:font-face-decls>
+  <office:automatic-styles>
+    <style:style style:name="Title" style:family="paragraph"><style:text-properties fo:font-size="20pt" fo:font-weight="bold" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:paragraph-properties fo:margin-bottom="0.16in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
+    <style:style style:name="Heading1" style:family="paragraph"><style:text-properties fo:font-size="13pt" fo:font-weight="bold" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:paragraph-properties fo:margin-top="0.10in" fo:margin-bottom="0.04in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
+    <style:style style:name="Heading2" style:family="paragraph"><style:text-properties fo:font-size="11pt" fo:font-weight="bold" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
+    <style:style style:name="Body" style:family="paragraph"><style:text-properties fo:font-size="9pt" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:paragraph-properties fo:margin-bottom="0.03in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
+    <style:style style:name="Bullet" style:family="paragraph"><style:paragraph-properties fo:margin-left="0.25in" fo:margin-bottom="0.02in" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/><style:text-properties fo:font-size="9pt" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"/></style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p text:style-name="Title">Informe de migración Java 17 y Jakarta EE</text:p>
+    <text:p text:style-name="Body">Proyecto proyectoUII · Actualización incremental · 14 de diciembre de 2026</text:p>
+    <text:p text:style-name="Body">Base histórica: aplicación JSF/NetBeans de 2012. Runtime verificado: Eclipse GlassFish 7.1.1 con JRE 17.0.21.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">1. Diagnóstico de la línea base</text:h>
+    <text:p text:style-name="Body">El proyecto original compilaba con Java 6, Java EE Web 1.6 y JSF 2.x; estaba configurado para Tomcat y dependía de bibliotecas registradas localmente en NetBeans. El RAR contenía implementaciones JSF/JSTL antiguas y PostgreSQL JDBC 9.1. Los beans usaban @ManagedBean y ámbitos JSF; web.xml y Facelets declaraban namespaces Java EE.</text:p>
+    <text:p text:style-name="Body">Se identificaron referencias javax.faces y javax.servlet, cuatro beans gestionados, descriptores antiguos, ausencia de faces-config.xml y ausencia de pruebas automatizadas. La capa JDBC fija credenciales en código; ese riesgo sigue pendiente.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">2. Migración técnica</text:h>
+    <text:p text:style-name="Bullet">• Build Maven con maven.compiler.release=17; empaquetado WAR desde src/java y web.</text:p>
+    <text:p text:style-name="Bullet">• Jakarta EE Web API 10 con alcance provided, PostgreSQL JDBC 42.7.7 y GlassFish 7.1.1.</text:p>
+    <text:p text:style-name="Bullet">• Imports Jakarta, CDI @Named con nombres EL conservados, web.xml Servlet 6.0, beans.xml CDI 4.0 y namespaces Jakarta Faces/Tags.</text:p>
+    <text:p text:style-name="Bullet">• Modelos serializables para estado de sesión; referencias JDBC fuera de la serialización.</text:p>
+    <text:p text:style-name="Bullet">• Corrección de rutas de recursos, validadores JSF y conversión de fechas con zona America/Mexico_City.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">3. Equivalencia y ampliación</text:h>
+    <text:p text:style-name="Body">El registro de clientes se conectó con CDI, validación de servidor e inserción parametrizada en una operación PostgreSQL. Las acciones de escritura de artículos comprueban en servidor que la sesión corresponde a un administrador. El catálogo incorporó búsqueda por clave, nombre, marca y categoría y paginación de dos artículos por página, ordenados por clave.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">4. Pruebas ejecutadas</text:h>
+    <text:p text:style-name="Bullet">• Maven compiló 15 fuentes con release 17 y generó el WAR.</text:p>
+    <text:p text:style-name="Bullet">• Despliegue en GlassFish 7.1.1/JRE 17.0.21; pantallas de inicio, catálogo, login, registro y edición cargaron.</text:p>
+    <text:p text:style-name="Bullet">• Registro válido e inválido; usuario cliente creado e inicio de sesión confirmado.</text:p>
+    <text:p text:style-name="Bullet">• Login/logout de administrador; lectura, alta, modificación y baja lógica del catálogo en PostgreSQL 16 temporal.</text:p>
+    <text:p text:style-name="Bullet">• Cliente pudo consultar catálogo, no recibió controles administrativos y obtuvo “Sección restringida” en acceso directo a edición.</text:p>
+    <text:p text:style-name="Bullet">• Búsqueda AutoCAD devolvió un resultado; limpiar filtro restauró cuatro artículos; navegación comprobada en dos páginas.</text:p>
+    <text:p text:style-name="Body">Los datos creados para las pruebas de registro y CRUD fueron eliminados al terminar. PostgreSQL temporal está limitado a 127.0.0.1:5432. La verificación fue manual; no existe aún suite automatizada.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">5. Pendientes y riesgos</text:h>
+    <text:p text:style-name="Bullet">• llenado.sql crea el usuario opp026 pero intenta insertar el cliente opp; la clave foránea falla.</text:p>
+    <text:p text:style-name="Bullet">• Los artículos nuevos usan su clave como nombre de imagen; el formulario no permite cargar el recurso.</text:p>
+    <text:p text:style-name="Bullet">• El filtro Servlet heredado no estaba mapeado y sigue sin registrarse. Las escrituras del CRUD se protegen en la acción CDI; debe añadirse prueba automatizada de autorización.</text:p>
+    <text:p text:style-name="Bullet">• AccesoDatos mantiene credenciales JDBC en código, finalize() y constructores de wrappers obsoletos/deprecados.</text:p>
+    <text:p text:style-name="Bullet">• No se generaron commits incrementales ni hay pruebas unitarias/integración automatizadas.</text:p>
+    <text:h text:style-name="Heading1" text:outline-level="1">6. Conclusión</text:h>
+    <text:p text:style-name="Body">La aplicación compila con Java 17 y se desplegó en el runtime objetivo GlassFish 7.1.1. Los flujos principales de catálogo, autenticación, registro de clientes y edición administrativa se ejercitaron con una base temporal. La extensión de búsqueda y paginación también se verificó. Antes de producción deben resolverse el seed, las imágenes de artículos nuevos, el filtro heredado y la gestión de secretos; conviene automatizar las pruebas ejecutadas manualmente.</text:p>
+  </office:text></office:body>
+</office:document>
