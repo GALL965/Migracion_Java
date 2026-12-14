@@ -6,7 +6,7 @@ VALUES (
 	'Office 2010',
 	'Microsoft',
 	'2015-03-15',
-	'Ofimática',
+	'Ofimï¿½tica',
 	3000,
 	4,
 	'Procesador: 500 MHz
@@ -15,7 +15,7 @@ Disco duro: 3 GB
 Monitor: 1024 x 576',
 	'Sistema operativo: Windows XP SP3 (32 bits) en adelante
 Adicionales: Internet Explorer 6',
-	'Microsoft Office 2010 (nombre código Office 14) es una versión de la suite ofimática Microsoft Office de Microsoft y sucesora de Microsoft Office 2007. Office 2010 incluye compatibilidad extendida para diversos formatos de archivos, actualizaciones de la interfaz de usuario, y una experiencia de usuario refinada. Es compatible con Windows XP SP3 (32-bit), Windows Vista SP1 y Windows 7. Por primera vez y con la introducción de Office 2010, la suite está disponible en una compilación para arquitecturas de 64 bits, aunque sólo para los sistemas operativos de núcleo NT 6.x, como Windows Vista, Windows 7 y Windows Server 2008/2008 R2. Los sistemas operativos de 64 bits anteriores de núcleo NT 5.x como Windows XP Professional x64 Edition y Windows Server 2003/2003 R2 no están soportados oficialmente.
+	'Microsoft Office 2010 (nombre cï¿½digo Office 14) es una versiï¿½n de la suite ofimï¿½tica Microsoft Office de Microsoft y sucesora de Microsoft Office 2007. Office 2010 incluye compatibilidad extendida para diversos formatos de archivos, actualizaciones de la interfaz de usuario, y una experiencia de usuario refinada. Es compatible con Windows XP SP3 (32-bit), Windows Vista SP1 y Windows 7. Por primera vez y con la introducciï¿½n de Office 2010, la suite estï¿½ disponible en una compilaciï¿½n para arquitecturas de 64 bits, aunque sï¿½lo para los sistemas operativos de nï¿½cleo NT 6.x, como Windows Vista, Windows 7 y Windows Server 2008/2008 R2. Los sistemas operativos de 64 bits anteriores de nï¿½cleo NT 5.x como Windows XP Professional x64 Edition y Windows Server 2003/2003 R2 no estï¿½n soportados oficialmente.
     ',
     'SW00001',
 	0
@@ -32,11 +32,11 @@ VALUES (
 	13,
 	'Procesador: 1 GHz
 RAM: 1 GB para 32 bits y 2 GB para 64 bits
-Tarjeta gráfica: Dx9 con soporte de controladores WDDM 1.0
+Tarjeta grï¿½fica: Dx9 con soporte de controladores WDDM 1.0
 Disco duro: 16 GB para 32 bits y 20 GB para 64 bits
 Lector: DVD-R',
 	'N/D',
-	'Añade sobre la edición Professional de Windows 7, características de seguridad y protección de datos como BitLocker en discos duros externos e internos, Applocker, Direct Access, BranchCache, soporte a imágenes virtualizadas de discos duros (en formato VHD) y el paquete de opción multilenguaje. únicamente se vende por volumen bajo contrato empresarial Microsoft software Assurance. También es la única que da derecho a la suscripción del paquete de optimización de escritorio MDOP.',
+	'Aï¿½ade sobre la ediciï¿½n Professional de Windows 7, caracterï¿½sticas de seguridad y protecciï¿½n de datos como BitLocker en discos duros externos e internos, Applocker, Direct Access, BranchCache, soporte a imï¿½genes virtualizadas de discos duros (en formato VHD) y el paquete de opciï¿½n multilenguaje. ï¿½nicamente se vende por volumen bajo contrato empresarial Microsoft software Assurance. Tambiï¿½n es la ï¿½nica que da derecho a la suscripciï¿½n del paquete de optimizaciï¿½n de escritorio MDOP.',
     'SW00002',
 	0
 );
@@ -58,7 +58,7 @@ Disco duro: 2 GB',
 	'Sistema operativo: Windows XP (SP3) en adelante
 Navegador: Internet Explorer 7.0
 .NET Framework 4.0',
-	'Autodesk AutoCAD es un programa de diseño asistido por computadora para dibujo en dos y tres dimensiones. Actualmente es desarrollado y comercializado por la empresa Autodesk. El término AutoCAD surge como creación de la compañía Autodesk, teniendo su primera aparición en 1982. AutoCAD es un software reconocido a nivel internacional por sus amplias capacidades de edición, que hacen posible el dibujo digital de planos de edificios o la recreación de imágenes en 3D. ',
+	'Autodesk AutoCAD es un programa de diseï¿½o asistido por computadora para dibujo en dos y tres dimensiones. Actualmente es desarrollado y comercializado por la empresa Autodesk. El tï¿½rmino AutoCAD surge como creaciï¿½n de la compaï¿½ï¿½a Autodesk, teniendo su primera apariciï¿½n en 1982. AutoCAD es un software reconocido a nivel internacional por sus amplias capacidades de ediciï¿½n, que hacen posible el dibujo digital de planos de edificios o la recreaciï¿½n de imï¿½genes en 3D. ',
     'SW00003',
 	0
 );
@@ -75,10 +75,10 @@ VALUES (
 	'Procesador: 500 Mhz
 RAM: 128 MB
 Disco duro: 125 MB
-Resolución de pantalla: 800 x 600',
+Resoluciï¿½n de pantalla: 800 x 600',
 	'Sistema operativo: Windows 2000 en adelante
 Sistema operativo: Mac OS 10.3.9 en adelante',
-	'Rosetta Stone es un programa para aprender idiomas que es producido por Rosetta Stone, Inc.. El título de este programa es una referencia a la Piedra Rosetta, una piedra con inscripciones que ayudó a los investigadores a descifrar la escritura del Egipcio Antiguo. ',
+	'Rosetta Stone es un programa para aprender idiomas que es producido por Rosetta Stone, Inc.. El tï¿½tulo de este programa es una referencia a la Piedra Rosetta, una piedra con inscripciones que ayudï¿½ a los investigadores a descifrar la escritura del Egipcio Antiguo. ',
     'SW00004',
 	0
 );
@@ -91,7 +91,7 @@ INSERT INTO usuario(clave, psswd, tipo) VALUES ('opp026', '123456', 1);
 
 --++++++++++  ALTA DE CLIENTES  +++++++++++++++++
 
-INSERT INTO cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE) VALUES ('opp', 'Oscar', 'p', 'Prieto', '72-8-88-14', '72-5-33-66', 'opp@hotmail.com');
+INSERT INTO cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE) VALUES ('opp026', 'Oscar', 'p', 'Prieto', '72-8-88-14', '72-5-33-66', 'opp@hotmail.com');
 
 --++++++++++  VENTA DE ARTICULOS   +++++++++++++++++
 

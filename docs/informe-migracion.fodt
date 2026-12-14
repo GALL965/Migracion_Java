@@ -34,7 +34,7 @@
     <text:p text:style-name="Bullet">• Búsqueda AutoCAD devolvió un resultado; limpiar filtro restauró cuatro artículos; navegación comprobada en dos páginas.</text:p>
     <text:p text:style-name="Body">Los datos creados para las pruebas de registro y CRUD fueron eliminados al terminar. PostgreSQL temporal está limitado a 127.0.0.1:5432. La verificación fue manual; no existe aún suite automatizada.</text:p>
     <text:h text:style-name="Heading1" text:outline-level="1">5. Pendientes y riesgos</text:h>
-    <text:p text:style-name="Bullet">• llenado.sql crea el usuario opp026 pero intenta insertar el cliente opp; la clave foránea falla.</text:p>
+    <text:p text:style-name="Bullet">• llenado.sql ya alinea cliente y usuario seed con la clave opp026; carga verificada en LATIN1.</text:p>
     <text:p text:style-name="Bullet">• Los artículos nuevos usan su clave como nombre de imagen; el formulario no permite cargar el recurso.</text:p>
     <text:p text:style-name="Bullet">• El filtro Servlet heredado no estaba mapeado y sigue sin registrarse. Las escrituras del CRUD se protegen en la acción CDI; debe añadirse prueba automatizada de autorización.</text:p>
     <text:p text:style-name="Bullet">• AccesoDatos mantiene credenciales JDBC en código, finalize() y constructores de wrappers obsoletos/deprecados.</text:p>

@@ -27,14 +27,15 @@ Los cambios se registran en orden de implementación. No se han creado commits e
 - Se añadió confirmación del registro y navegación desde el menú público.
 - Se protegieron las acciones de alta, modificación y baja de artículos con una comprobación de administrador en servidor.
 - Se añadió búsqueda por clave, nombre, marca y categoría, más paginación de dos artículos por página en el catálogo.
+- Se corrigió la clave del cliente seed para alinearla con el usuario `opp026`; se normalizó `llenado.sql` a ISO-8859-1 y se validó la carga completa en PostgreSQL.
 
 ### Verificación
 - El build Maven compila 15 fuentes con `release 17` y genera el WAR.
 - Se probaron en GlassFish 7.1.1/JDK 17 las pantallas, registro/login cliente, login/logout administrador, catálogo, CRUD, permisos y filtro/paginación.
+- Se confirmó el login del cliente seed `opp026` / `123456` tras corregir y cargar el seed.
 - Las pruebas de datos se hicieron con PostgreSQL 16 temporal y loopback; los registros creados para verificar operaciones se limpiaron al finalizar.
 
 ### Pendientes conocidos
-- El script `llenado.sql` crea `opp026` pero intenta crear un cliente `opp`, por lo que falla su clave foránea.
 - Los artículos nuevos usan la clave como nombre de imagen; no hay carga de imágenes en el formulario.
 - El filtro Servlet heredado no estaba registrado originalmente y permanece sin mapear; la escritura se protege desde la acción CDI.
 - No hay suite automatizada; la verificación descrita fue manual.
