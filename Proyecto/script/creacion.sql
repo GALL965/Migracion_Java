@@ -1,7 +1,7 @@
 /* BD: tiendasw
    usr bd: usrtiendasw
    pwd bd: usrtiendasw
-CREATE DATABASE tiendasw ENCODING = 'LATIN1';
+	CREATE DATABASE tiendasw ENCODING = 'UTF8';
 */
 
 CREATE TABLE articulo (

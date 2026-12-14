@@ -10,8 +10,6 @@ public class Cliente extends Usuario {
     private String telefonoC;
     private String correoE;
     
-    AccesoDatos oAD = null;
-    
     public String getNombreUsuario() { return this.nombreUsuario; }
     public void setNombreUsuario(String nombreUsuario) { this.nombreUsuario = nombreUsuario; }
     public String getApellidoP() { return this.apellidoP; }
@@ -27,7 +25,7 @@ public class Cliente extends Usuario {
     
     public boolean buscarCvePwd()throws Exception {
         boolean bRet = false;
-        Vector<Object> rst = null;
+        Vector<Vector<Object>> rst = null;
         String sQuery = "";
         
         if (this.clave == null || this.clave.equals("") ||
@@ -35,26 +33,21 @@ public class Cliente extends Usuario {
             throw new Exception("Cliente.buscar: error de programación, falta indicar clave o contraseña");
 	}
 	else {
-            sQuery = "select clave, psswd, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE" +
-                    " from cliente natural join usuario" +
-                    " where clave='" + this.clave +
-                    "' and psswd='" + this.psswd +
-                    "' and tipo=1;";
+                sQuery = "select clave, psswd, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE "
+                    + "from cliente natural join usuario where clave = ? and psswd = ? and tipo = 1";
 
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
-            if (oAD == null){
-                oAD = new AccesoDatos();
-		oAD.conectar();
-		rst = oAD.ejecutarConsulta(sQuery);
-		oAD.desconectar();
+            oAD = new AccesoDatos();
+            try {
+                oAD.conectar();
+                rst = oAD.ejecutarConsultaPreparada(sQuery, this.clave, this.psswd);
+            } finally {
+                oAD.desconectar();
                 oAD = null;
             }
-            else{
-		rst = oAD.ejecutarConsulta(sQuery);
-            }
             if (rst != null && rst.size() == 1) {
-                Vector<Object> vRowTemp = (Vector)rst.elementAt(0);
+                Vector<Object> vRowTemp = rst.elementAt(0);
 		this.clave = (String) vRowTemp.elementAt(0);
                 this.psswd = (String) vRowTemp.elementAt(1);
                 this.nombreUsuario = (String) vRowTemp.elementAt(2);
