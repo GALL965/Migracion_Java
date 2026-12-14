@@ -6,6 +6,7 @@
     xmlns:c="jakarta.tags.core">
     <div id="login">
         <h:form>
+            <h:messages globalOnly="true" style="color:red"/>
             <h:panelGrid columns="2">
                 <c:choose>
                     <c:when test="${!oIdentificado.identificado}">

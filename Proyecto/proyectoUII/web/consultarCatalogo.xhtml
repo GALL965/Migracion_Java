@@ -25,7 +25,7 @@
                     <h:dataTable value="#{oConsArticulos.lista}" var="oArt" border="1" width="650px" styleClass="tablaCreada">
                         <h:column>
                             <h:panelGrid columns="1" width="650px" columnClasses="articulo">
-                                <h:graphicImage class="imgImagen" url="/imagenes/#{oArt.imagen}.jpg"/>
+                                <h:graphicImage class="imgImagen" url="/producto-imagen/#{oArt.imagen}.jpg"/>
                             </h:panelGrid>
                             <h:panelGrid columns="2" width="650px">
                                 <h:outputText class="txtClave" value="#{oArt.clave}"/>

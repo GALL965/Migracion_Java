@@ -3,6 +3,7 @@ package modelo.jbs;
 import modelo.Usuario;
 import java.io.Serializable;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -32,22 +33,39 @@ public class LoginJB implements Serializable {
         try {
             if(oUsu.buscarCvePwd()) {
                 identificado.setUsuario(oUsu);
+                guardarIdentidadEnSesion(facesContext);
             } else {
                 oUsu = new Usuario();
                 oUsu.setClave(cve);
                 oUsu.setPsswd(pwd);
                 if (oUsu.buscarCvePwd()){
                     identificado.setUsuario(oUsu);
+                    guardarIdentidadEnSesion(facesContext);
                 } else {
-                    sRet = "failure";
+                    agregarError(facesContext, "Usuario o contraseña incorrectos.");
+                    sRet = null;
                 }
             }
         } catch(Exception e) {
-            sRet = "error";
+            agregarError(facesContext, "No fue posible validar las credenciales.");
+            sRet = null;
             e.printStackTrace();
         }
         return sRet;
     }
+
+    private void agregarError(FacesContext facesContext, String mensaje) {
+        if (facesContext != null) {
+            facesContext.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, mensaje, null));
+        }
+    }
+
+    private void guardarIdentidadEnSesion(FacesContext facesContext) {
+        if (facesContext != null) {
+            facesContext.getExternalContext().getSessionMap().put("oIdentificado", identificado);
+        }
+    }
+
     public String logout(){
         FacesContext facesContext = FacesContext.getCurrentInstance();
         HttpSession session =

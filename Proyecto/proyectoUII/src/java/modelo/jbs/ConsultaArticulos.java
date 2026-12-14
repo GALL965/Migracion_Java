@@ -72,10 +72,14 @@ public class ConsultaArticulos implements Serializable {
         return paginaActual + 1 < getNumeroPaginas();
     }
 
+    protected Articulo[] cargarArticulos() throws Exception {
+        return new Articulo().buscarTodos();
+    }
+
     private List<Articulo> obtenerArticulosFiltrados() {
         if (arrArticulo == null) {
             try {
-                arrArticulo = new Articulo().buscarTodos();
+                arrArticulo = cargarArticulos();
             } catch (Exception e) {
                 arrArticulo = new Articulo[0];
                 e.printStackTrace();

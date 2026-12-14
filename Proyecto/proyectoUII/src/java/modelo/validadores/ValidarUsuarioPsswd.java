@@ -10,22 +10,18 @@ import jakarta.faces.validator.Validator;
 import jakarta.faces.validator.ValidatorException;
 
 @FacesValidator("modelo.ValidarUsuarioPsswd")
-public class ValidarUsuarioPsswd implements Validator {
-    private boolean error;
-
+public class ValidarUsuarioPsswd implements Validator<Object> {
+    @Override
     public void validate(FacesContext arg0, UIComponent arg1, Object arg2)
             throws ValidatorException {
-        String sNombre = (String)arg2;
-        FacesMessage msj  = new FacesMessage();
+        String sPsswd = arg2 == null ? "" : arg2.toString();
         Pattern p = Pattern.compile("[a-zA-Z0-9]{6,12}");
-        Matcher m = p.matcher(sNombre);
-        error = m.matches();
-        
-        if (!error) {
-            msj.setDetail("Formato de contraseña incorrecto y sólo se permiten números y letras");
-            msj.setSummary("contraseña incorrecta");
-            msj.setSeverity(FacesMessage.SEVERITY_ERROR);
+        Matcher m = p.matcher(sPsswd);
+        if (!m.matches()) {
+            FacesMessage msj = new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                    "contraseña incorrecta",
+                    "Formato de contraseña incorrecto y sólo se permiten números y letras");
             throw new ValidatorException(msj);
-        }		
+        }
     }
 }

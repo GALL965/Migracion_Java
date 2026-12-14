@@ -10,22 +10,18 @@ import jakarta.faces.validator.Validator;
 import jakarta.faces.validator.ValidatorException;
 
 @FacesValidator("modelo.ValidarUsuarioNombre")
-public class ValidarUsuarioNombre implements Validator {
-    private boolean error;
-
+public class ValidarUsuarioNombre implements Validator<Object> {
+    @Override
     public void validate(FacesContext arg0, UIComponent arg1, Object arg2)
             throws ValidatorException {
-        String sNombre = (String)arg2;
-        FacesMessage msj  = new FacesMessage();
+        String sNombre = arg2 == null ? "" : arg2.toString();
         Pattern p = Pattern.compile("[a-zA-Z0-9]{3,20}");
         Matcher m = p.matcher(sNombre);
-        error = m.matches();
-        
-        if (!error) {
-            msj.setDetail("Formato de nombre incorrecto y sólo se permiten números y letras");
-            msj.setSummary("nombre incorrecto");
-            msj.setSeverity(FacesMessage.SEVERITY_ERROR);
+        if (!m.matches()) {
+            FacesMessage msj = new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                    "nombre incorrecto",
+                    "Formato de nombre incorrecto y sólo se permiten números y letras");
             throw new ValidatorException(msj);
-        }		
+        }
     }
 }

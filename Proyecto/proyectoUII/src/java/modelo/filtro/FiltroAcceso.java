@@ -19,15 +19,13 @@ public class FiltroAcceso implements Filter {
 	throws IOException, ServletException{
 		HttpServletRequest httpRequest = (HttpServletRequest)request;
 		HttpServletResponse httpResponse = (HttpServletResponse)response;
-		HttpSession session = httpRequest.getSession();
-		Identificado oFirm;
-		/*obtener objeto de sesión*/
-		oFirm = (Identificado)session.getAttribute("oIdentificado");
-		if (oFirm == null){
-			httpResponse.sendRedirect("../index.xhtml");
-		}else{
-			chain.doFilter(request, response);
+		HttpSession session = httpRequest.getSession(false);
+		Identificado identidad = session == null ? null : (Identificado)session.getAttribute("oIdentificado");
+		if (identidad == null || !identidad.isAdministrador()) {
+			httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN);
+			return;
 		}
+		chain.doFilter(request, response);
 	}
 
 	public void destroy() {

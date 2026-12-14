@@ -87,9 +87,12 @@ public class RegistroCliente implements Serializable {
         return valor != null && Pattern.matches("[A-Za-z]+", valor.trim());
     }
 
-    private void agregarError(String texto) {
-        FacesContext.getCurrentInstance().addMessage(null,
-                new FacesMessage(FacesMessage.SEVERITY_ERROR, texto, null));
+    protected void agregarError(String texto) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        if (context != null) {
+            context.addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, texto, null));
+        }
     }
 
     public String getClave() { return clave; }

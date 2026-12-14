@@ -14,11 +14,12 @@
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><br/><br/></p>
                 <div style="height:8px"></div>
-                <h:form>
+                <h:form enctype="multipart/form-data">
+                    <h:messages globalOnly="true" style="color:red"/>
                     <c:choose>
                         <c:when test="${oEdicion.ope=='modificar' and oIdentificado.administrador}">
                             <h:panelGrid columns="1">
-                                <h:graphicImage class="imgImagen" url="/imagenes/#{oEdicion.articulo.imagen}.jpg"/>
+                                <h:graphicImage class="imgImagen" url="/producto-imagen/#{oEdicion.articulo.imagen}.jpg"/>
                                 <h:panelGroup>
                                     <h:outputLabel value="Clave:" for="txtClave"/><br/>
                                     <h:inputText class="fondo" id="txtClave" value="#{oEdicion.articulo.clave}" disabled="true"/>
@@ -64,12 +65,16 @@
                                     <h:outputLabel value="Descripci&oacute;n:" for="txtDescripcion"/><br/>
                                     <h:inputTextarea class="fondo" style="resize:none;" rows="10" cols="68" id="txtDescripcion" value="#{oEdicion.articulo.descripcion}" required="true"/>
                                 </h:panelGroup>
+                                <h:panelGroup>
+                                    <h:outputLabel value="Imagen del producto (JPEG, m&aacute;x. 5 MB)" for="archivoImagen"/>
+                                    <h:inputFile id="archivoImagen" value="#{oEdicion.archivoImagen}" accept="image/jpeg"/>
+                                </h:panelGroup>
                                 <h:commandButton class="submit2" value="#{oEdicion.descOpe}" action="#{oEdicion.almacena}"/>
                             </h:panelGrid>
                         </c:when>
                         <c:when test="${oEdicion.ope=='eliminar' and oIdentificado.administrador}">
                             <h:panelGrid columns="1">
-                                <h:graphicImage class="imgImagen" url="/imagenes/#{oEdicion.articulo.imagen}.jpg"/>
+                                <h:graphicImage class="imgImagen" url="/producto-imagen/#{oEdicion.articulo.imagen}.jpg"/>
                                 <h:panelGroup>
                                     <h:outputLabel value="Clave:" for="txtClave"/><br/>
                                     <h:inputText class="fondo" id="txtClave" value="#{oEdicion.articulo.clave}" disabled="true"/>
@@ -117,7 +122,7 @@
                         </c:when>
                         <c:when test="${oEdicion.ope=='insertar' and oIdentificado.administrador}">
                             <h:panelGrid columns="1">
-                                <h:graphicImage class="imgImagen" url="/imagenes/#{oEdicion.articulo.imagen}.jpg" rendered="#{not empty oEdicion.articulo.imagen}"/>
+                                <h:graphicImage class="imgImagen" url="/producto-imagen/#{oEdicion.articulo.clave}.jpg" rendered="#{not empty oEdicion.articulo.clave}"/>
                                 <h:panelGroup>
                                     <h:outputLabel value="Clave:" for="txtClave"/><br/>
                                     <h:inputText class="fondo" id="txtClave" value="#{oEdicion.articulo.clave}" required="true"/>
@@ -159,6 +164,10 @@
                                 <h:panelGroup>
                                     <h:outputLabel value="Descripci&oacute;n:" for="txtDescripcion"/><br/>
                                     <h:inputTextarea class="fondo" style="resize:none;" rows="10" cols="68" id="txtDescripcion" value="#{oEdicion.articulo.descripcion}" required="true"/>
+                                </h:panelGroup>
+                                <h:panelGroup>
+                                    <h:outputLabel value="Imagen del producto (JPEG, m&aacute;x. 5 MB)" for="archivoImagen"/>
+                                    <h:inputFile id="archivoImagen" value="#{oEdicion.archivoImagen}" accept="image/jpeg"/>
                                 </h:panelGroup>
                                 <h:commandButton class="submit2" value="#{oEdicion.descOpe}" action="#{oEdicion.almacena}"/>
                             </h:panelGrid>
