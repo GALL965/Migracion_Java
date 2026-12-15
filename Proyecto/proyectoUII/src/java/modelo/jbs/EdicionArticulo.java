@@ -38,6 +38,9 @@ public class EdicionArticulo implements Serializable {
         try {
             if (!"eliminar".equals(sOpe)) {
                 imagenTemporal = guardarImagenTemporal();
+                if (imagenTemporal != null) {
+                    this.oArticulo.setImagen(this.oArticulo.getClave());
+                }
             }
             if (this.sOpe.equals("insertar"))
                 nAfec = this.oArticulo.insertar();

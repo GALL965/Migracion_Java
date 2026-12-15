@@ -74,13 +74,13 @@
                                             <c:when test="#{oIdentificado.administrador}">
                                                 <h:panelGroup class="txtSeleccion">
                                                     <h:commandButton class="submit2" value="Modificar" action="articuloEdicion" rendered="#{oIdentificado.administrador}">
-                                                        <f:setPropertyActionListener target="#{oEdicion.ope}" value="modificar" rendered="#{oIdentificado.administrador}"/>
-                                                        <f:setPropertyActionListener target="#{oEdicion.claveArticulo}" value="#{oArt.clave}" rendered="#{oIdentificado.administrador}"/>
+                                                        <f:setPropertyActionListener target="#{oEdicion.ope}" value="modificar"/>
+                                                        <f:setPropertyActionListener target="#{oEdicion.claveArticulo}" value="#{oArt.clave}"/>
                                                     </h:commandButton>
                                                     <br/>
                                                     <h:commandButton class="submit2" value="Eliminar" action="articuloEdicion" rendered="#{oIdentificado.administrador}">
-                                                        <f:setPropertyActionListener target="#{oEdicion.ope}" value="eliminar" rendered="#{oIdentificado.administrador}"/>
-                                                        <f:setPropertyActionListener target="#{oEdicion.claveArticulo}" value="#{oArt.clave}" rendered="#{oIdentificado.administrador}"/>
+                                                        <f:setPropertyActionListener target="#{oEdicion.ope}" value="eliminar"/>
+                                                        <f:setPropertyActionListener target="#{oEdicion.claveArticulo}" value="#{oArt.clave}"/>
                                                     </h:commandButton>
                                                 </h:panelGroup>
                                             </c:when>
@@ -108,7 +108,7 @@
                             <h:commandButton class="submit2" value="Enviar" rendered="#{oIdentificado.cliente}"/>
                         </td>
                         <h:commandButton class="submit2" value="Agregar" action="articuloEdicion" rendered="#{oIdentificado.administrador}">
-                            <f:setPropertyActionListener target="#{oEdicion.ope}" value="insertar" rendered="#{oIdentificado.administrador}"/>
+                            <f:setPropertyActionListener target="#{oEdicion.ope}" value="insertar"/>
                         </h:commandButton>
                     </tr>
                 </h:form>

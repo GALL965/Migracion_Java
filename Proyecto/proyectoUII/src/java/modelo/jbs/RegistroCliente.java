@@ -51,8 +51,8 @@ public class RegistroCliente implements Serializable {
 
     private boolean esValido() {
         boolean valido = true;
-        if (clave == null || !Pattern.matches("[A-Za-z]+", clave.trim())) {
-            agregarError("El nombre de cuenta debe contener solo letras.");
+        if (clave == null || !Pattern.matches("[A-Za-z]{3,20}", clave.trim())) {
+            agregarError("El nombre de cuenta debe tener entre 3 y 20 letras.");
             valido = false;
         }
         if (psswd == null || !Pattern.matches("(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{6,12}", psswd)) {
@@ -64,7 +64,7 @@ public class RegistroCliente implements Serializable {
             valido = false;
         }
         if (!soloLetras(nombreUsuario) || !soloLetras(apellidoP) || !soloLetras(apellidoM)) {
-            agregarError("Nombre y apellidos son obligatorios y deben contener solo letras.");
+            agregarError("Nombre y apellidos son obligatorios, de máximo 20 caracteres y deben contener solo letras.");
             valido = false;
         }
         if (telefonoF == null || !Pattern.matches("[0-9]{10}", telefonoF.trim())) {
@@ -76,15 +76,16 @@ public class RegistroCliente implements Serializable {
             agregarError("El teléfono celular debe contener diez dígitos.");
             valido = false;
         }
-        if (correoE == null || !Pattern.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+", correoE.trim())) {
-            agregarError("Ingresa un correo electrónico válido.");
+        if (correoE == null || correoE.trim().length() > 60
+                || !Pattern.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+", correoE.trim())) {
+            agregarError("Ingresa un correo electrónico válido de máximo 60 caracteres.");
             valido = false;
         }
         return valido;
     }
 
     private boolean soloLetras(String valor) {
-        return valor != null && Pattern.matches("[A-Za-z]+", valor.trim());
+        return valor != null && Pattern.matches("[A-Za-z]{1,20}", valor.trim());
     }
 
     protected void agregarError(String texto) {
