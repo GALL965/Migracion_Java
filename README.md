@@ -21,6 +21,8 @@ asadmin start-domain domain1
 asadmin deploy Proyecto/proyectoUII/target/proyectoUII-1.0-SNAPSHOT.war
 
 
+---------------------------------------------------------------------------------------------
+
 
 #pa k se corra en windous
 
