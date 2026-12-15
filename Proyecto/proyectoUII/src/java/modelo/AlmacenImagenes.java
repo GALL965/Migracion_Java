@@ -7,12 +7,19 @@ public final class AlmacenImagenes {
     }
 
     public static Path directorioImagenes() {
-        String path = System.getProperty("tiendasw.images.dir");
+        return resolverDirectorio(
+                System.getProperty("tiendasw.images.dir"),
+                System.getenv("TIENDASW_IMAGES_DIR"),
+                System.getProperty("user.home"));
+    }
+
+    static Path resolverDirectorio(String propiedad, String variableEntorno, String userHome) {
+        String path = propiedad;
         if (path == null || path.isBlank()) {
-            path = System.getenv("TIENDASW_IMAGES_DIR");
+            path = variableEntorno;
         }
         if (path == null || path.isBlank()) {
-            path = Path.of(System.getProperty("user.home"), "tiendasw-images").toString();
+            path = Path.of(userHome, "tiendasw-images").toString();
         }
         return Path.of(path).toAbsolutePath().normalize();
     }

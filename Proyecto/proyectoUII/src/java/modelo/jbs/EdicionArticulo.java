@@ -58,7 +58,7 @@ public class EdicionArticulo implements Serializable {
             }
             sOpe = "";
             claveArticulo = "";
-            oArticulo = new Articulo();
+            oArticulo = crearArticulo();
             archivoImagen = null;
         } catch (IllegalArgumentException e) {
             eliminarImagenTemporal(imagenTemporal);
@@ -73,6 +73,10 @@ public class EdicionArticulo implements Serializable {
         return sRet;
     }
     
+    protected Articulo crearArticulo() {
+        return new Articulo();
+    }
+
     public void setArticulo(Articulo oArticulo) {
         this.oArticulo = oArticulo;
     }
@@ -81,9 +85,11 @@ public class EdicionArticulo implements Serializable {
                 && claveArticulo != null && !claveArticulo.isBlank()) {
             try {
                 oArticulo.setClave(claveArticulo);
-                oArticulo.buscar();
+                if (!oArticulo.buscar()) {
+                    oArticulo = crearArticulo();
+                }
             } catch(Exception e){
-                oArticulo = new Articulo();
+                oArticulo = crearArticulo();
             }
         }
         return oArticulo;
@@ -102,7 +108,7 @@ public class EdicionArticulo implements Serializable {
         this.sOpe = sOpe;
         if ("insertar".equals(sOpe)) {
             this.claveArticulo = "";
-            this.oArticulo = new Articulo();
+            this.oArticulo = crearArticulo();
             this.archivoImagen = null;
         }
     }
@@ -110,7 +116,7 @@ public class EdicionArticulo implements Serializable {
     public void setClaveArticulo(String pclave) {
         this.claveArticulo = pclave;
         if (pclave != null && !pclave.equals(this.oArticulo.getClave())) {
-            this.oArticulo = new Articulo();
+            this.oArticulo = crearArticulo();
             this.archivoImagen = null;
         }
     }

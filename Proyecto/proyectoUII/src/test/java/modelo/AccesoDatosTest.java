@@ -21,7 +21,10 @@ class AccesoDatosTest {
 
     @Test
     void configurationIsRequired() {
-        assertThrows(IllegalStateException.class, AccesoDatos::new);
+        assertThrows(IllegalStateException.class,
+                () -> new AccesoDatos(null, null, "user", null, "pwd", null));
+        assertThrows(IllegalStateException.class,
+                () -> new AccesoDatos("jdbc:postgresql://localhost/test", null, " ", " ", "pwd", null));
     }
 
     @Test

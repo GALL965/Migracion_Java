@@ -22,16 +22,22 @@ public final class AccesoDatos {
     private final String sPwd;
     private java.sql.Connection oConexion;
     
-   public AccesoDatos() throws Exception {
-        sUrl = configuracion("tiendasw.jdbc.url", "TIENDASW_JDBC_URL");
-        sUsr = configuracion("tiendasw.jdbc.user", "TIENDASW_JDBC_USER");
-        sPwd = configuracion("tiendasw.jdbc.password", "TIENDASW_JDBC_PASSWORD");
+    public AccesoDatos() throws Exception {
+        this(System.getProperty("tiendasw.jdbc.url"), System.getenv("TIENDASW_JDBC_URL"),
+                System.getProperty("tiendasw.jdbc.user"), System.getenv("TIENDASW_JDBC_USER"),
+                System.getProperty("tiendasw.jdbc.password"), System.getenv("TIENDASW_JDBC_PASSWORD"));
     }
 
-    private String configuracion(String propiedad, String variableEntorno) {
-        String valor = System.getProperty(propiedad);
+    AccesoDatos(String urlProp, String urlEnv, String userProp, String userEnv, String pwdProp, String pwdEnv) {
+        sUrl = resolverConfiguracion("tiendasw.jdbc.url", "TIENDASW_JDBC_URL", urlProp, urlEnv);
+        sUsr = resolverConfiguracion("tiendasw.jdbc.user", "TIENDASW_JDBC_USER", userProp, userEnv);
+        sPwd = resolverConfiguracion("tiendasw.jdbc.password", "TIENDASW_JDBC_PASSWORD", pwdProp, pwdEnv);
+    }
+
+    private String resolverConfiguracion(String propiedad, String variableEntorno, String valorProp, String valorEnv) {
+        String valor = valorProp;
         if (valor == null || valor.isBlank()) {
-            valor = System.getenv(variableEntorno);
+            valor = valorEnv;
         }
         if (valor == null || valor.isBlank()) {
             throw new IllegalStateException("Falta configurar " + propiedad + " o " + variableEntorno);

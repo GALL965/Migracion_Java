@@ -74,14 +74,26 @@ class IdentificadoAndRegistroTest {
             protected void agregarError(String mensaje) {
                 errores.add(mensaje);
             }
+
+            @Override
+            protected Articulo crearArticulo() {
+                return new Articulo() {
+                    @Override
+                    public boolean buscar() {
+                        return false;
+                    }
+                };
+            }
         };
         Articulo articulo = new Articulo();
         articulo.setClave("SW00001");
+        articulo.setNombre("Previo");
         edicion.setArticulo(articulo);
         edicion.setOpe("modificar");
         assertEquals("Modificar", edicion.getDescOpe());
 
         edicion.setClaveArticulo("SW00002");
+        assertNull(edicion.getArticulo().getNombre());
         assertNull(edicion.getArticulo().getClave());
 
         edicion.setOpe("eliminar");

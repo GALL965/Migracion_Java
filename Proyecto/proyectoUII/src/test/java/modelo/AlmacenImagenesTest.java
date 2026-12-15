@@ -24,11 +24,11 @@ class AlmacenImagenesTest {
     }
 
     @Test
-    void fallsBackToDefaultDirectoryWhenPropertyIsBlank() {
-        System.setProperty(DIR_PROPERTY, "   ");
+    void fallsBackToEnvironmentThenUserHomeWhenBlank() {
+        Path fromEnv = AlmacenImagenes.resolverDirectorio("   ", "/tmp/tiendasw-env", "/home/demo");
+        assertEquals(Path.of("/tmp/tiendasw-env").toAbsolutePath().normalize(), fromEnv);
 
-        Path directory = AlmacenImagenes.directorioImagenes();
-
-        assertEquals(Path.of(System.getProperty("user.home"), "tiendasw-images").toAbsolutePath().normalize(), directory);
+        Path fromHome = AlmacenImagenes.resolverDirectorio("   ", " ", "/home/demo");
+        assertEquals(Path.of("/home/demo", "tiendasw-images").toAbsolutePath().normalize(), fromHome);
     }
 }
